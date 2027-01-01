@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Planimetrie 2.4</title>
+<title>Planimetrie 2.4.1</title>
 <meta name="description" content="Disegno 2D di planimetrie su foglio millimetrato. Si tracciano muri con misure reali in scala, si selezionano, si annullano e si salvano i disegni.">
 
 <style>
@@ -296,13 +296,13 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:mi
 <div id="mode" aria-live="polite"></div>
 <div id="lib" hidden><div class="lh"><button id="lclose" aria-label="Chiudi modelli">✕</button><b>Modelli</b><input id="lsearch" type="search" placeholder="Cerca un modello" aria-label="Cerca un modello"></div><div id="cats"></div></div>
 <div id="obar" hidden><div class="object-head"><div><small>Proprietà modello</small><b id="oname"></b></div><button id="oclose" aria-label="Chiudi proprietà">✕</button></div><div class="inspector-body">
-<section class="inspector-section"><h4>Dimensioni · cm</h4><div class="fieldgrid"><label>Larghezza<input id="ow" type="number" min="5" step="1"></label><label>Profondità<input id="od" type="number" min="5" step="1"></label></div><p class="hint">Trascina le maniglie in pianta oppure inserisci una misura.</p></section>
+<section class="inspector-section"><h4>Dimensioni · cm</h4><div class="fieldgrid"><label>Larghezza<input id="ow" type="number" min="5" step="1"></label><label>Profondità<input id="od" type="number" min="5" step="1"></label></div><p class="hint">Trascina le maniglie o inserisci una misura. Opzione + clic per selezionare un modello sovrapposto.</p></section>
 <section class="inspector-section" id="rotationsection"><h4>Orientamento</h4><label id="anglelabel">Angolo (°)<input id="oangle" type="number" step="1"></label><div class="rotation-row"><button id="orotleft" title="Ruota a sinistra">↶ −90°</button><button id="orot">↻ 90°</button></div><div class="object-actions"><button id="oflip">Specchia</button></div></section>
 <section class="inspector-section" id="stairtools" hidden><h4>Scala parametrica</h4><button id="stairdraw">Disegna percorso</button><p id="pathstatus">Clic sul punto di partenza, trascina verso la salita e segui il vano.</p><div class="fieldgrid"><label>Forma<select id="stairshape"><option value="straight">Retta</option><option value="L">A L</option><option value="U">A U</option><option value="path">Percorso</option></select></label><label>Rampa · cm<input id="stairwidth" type="number" min="40" value="90"></label><label>Dislivello · cm<input id="stairrise" type="number" min="1" value="280"></label><label>Pedata · cm<input id="stairtread" type="number" min="10" value="28"></label></div><label>Arrivo<select id="stairtarget"></select></label><div class="object-actions"><button id="stairfit">Adatta al vano</button><button id="stairreverse">Inverti salita</button></div><span id="stairinfo"></span></section>
 <section class="inspector-section" id="fittools" hidden><h4>Adattamento</h4><button id="fitmodel">Adatta tra pareti</button></section>
 <section class="inspector-section"><h4>Azioni</h4><div class="object-actions"><button id="odup">Duplica</button><button id="odel">Elimina</button></div></section></div></div>
 </main>
-<dialog id="advanced"><h3>Strumenti avanzati · 2.4</h3>
+<dialog id="advanced"><h3>Strumenti avanzati · 2.4.1</h3>
 <section><b>Geometria</b><div><button id="angle">Misura angolo (3 punti)</button><button id="report">Riepilogo superfici e perimetri</button></div><label><input id="snapToggle" type="checkbox" checked> Aggancio griglia / muri</label><label><input id="angleSnap" type="checkbox"> Direzioni a 45°</label></section>
 <section><b>Planimetria di riferimento (immagine)</b><div><input id="bgfile" type="file" accept="image/png,image/jpeg,image/webp"></div><label>Larghezza reale (m) <input id="bgwidth" type="number" min="0.1" step="0.1" value="10"></label><label> X (m) <input id="bgx" type="number" step="0.1" value="0"></label><label> Y (m) <input id="bgy" type="number" step="0.1" value="0"></label><label>Opacità <input id="bgopacity" type="range" min="0" max="1" step="0.05" value="0.4"></label><button id="bgremove">Rimuovi</button><small>La larghezza imposta la scala; X e Y sono riferiti all’origine del disegno.</small></section>
 <section><b>Arredo personalizzato rettangolare</b><div><label>Nome <input id="customname" type="text" maxlength="40" value="Arredo"></label><label>L (cm) <input id="customw" type="number" min="5" value="100"></label><label>P (cm) <input id="customd" type="number" min="5" value="60"></label><button id="customadd">Inserisci al centro</button></div></section>
@@ -735,7 +735,7 @@ var host=null,fresh=null;
 const WALL=['Radiatore','Termoarredo','Climatizzatore','Presa','Caldaia'],onWall=o=>!!ALL[o.n][4]||WALL.includes(o.n);
 const LOOSE=['Tavolo 4','Tavolo 6','Tavolo rotondo','Tavolo riunioni','Sedia','Sedia ufficio','Automobile','Moto','Bicicletta','Albero','Ombrellone','Tappeto','Isola cucina','Piscina','Punto luce','Pilastro'];
 function place(o,far){
-  host=null;if(isStair(o)){fitStair(o);return}if(isFitModel(o)){fitModel(o);return}const open=ALL[o.n][4];if(!open&&(LOOSE.includes(o.n)||o.freeRotation))return;
+  host=null;if(isStair(o)){fitStair(o);return}if(isFitModel(o)){fitModel(o);return}const open=ALL[o.n][4];if(!open&&(LOOSE.includes(o.n)||o.freeRotation||(!$('snapToggle').checked&&!onWall(o))))return;
   let best=far&&onWall(o)?Infinity:Math.max(onWall(o)?60:25,(onWall(o)?24:12)/k()),hit=null;
   for(const w of walls){const l=dist(w.a,w.b);if(!l)continue;const ux=(w.b.x-w.a.x)/l,uy=(w.b.y-w.a.y)/l,u=(o.x-w.a.x)*ux+(o.y-w.a.y)*uy,v=(o.y-w.a.y)*ux-(o.x-w.a.x)*uy;
     const out=Math.max(0,-u,u-l),gap=(open?Math.abs(v):Math.abs(Math.abs(v)-w.t/2-o.d/2))+out;if(out&&!(far&&onWall(o))||gap>=best)continue;best=gap;hit={w,l,ux,uy,u,side:v<0?-1:1}}
@@ -745,7 +745,7 @@ function place(o,far){
 }
 var guides=[];
 function optimize(o){
-  guides=[];if(!ALL[o.n]||isStair(o)||isFitModel(o))return;
+  guides=[];if(!ALL[o.n]||isStair(o)||isFitModel(o)||!$('snapToggle').checked)return;
   const tol=10/k(),R=rects();
   const ray=(px,py,dx,dy)=>{let best=null;for(const r of R)for(let i=0;i<4;i++){const a=r.pts[i],b=r.pts[(i+1)%4],ex=b.x-a.x,ey=b.y-a.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)continue;
     const t=((a.x-px)*ey-(a.y-py)*ex)/den,s=((a.x-px)*dy-(a.y-py)*dx)/den;if(t>0&&s>=0&&s<=1&&(best===null||t<best))best=t}return best};
@@ -771,12 +771,10 @@ function optimize(o){
     if(!fy&&Math.abs(p.y-o.y)<tol){o.y=p.y;fy=true;guides.push([{x:p.x,y:p.y},{x:o.x,y:p.y}])}}
 }
 function bbox(o){const c2=Math.abs(Math.cos(o.r)),n=Math.abs(Math.sin(o.r)),W=(o.w*c2+o.d*n)/2,H=(o.w*n+o.d*c2)/2;return[o.x-W,o.y-H,o.x+W,o.y+H]}
-const clash=o=>!ALL[o.n][4]&&o.n!=='Tappeto'&&objs.some(p=>{if(p===o||ALL[p.n][4]||p.n==='Tappeto')return false;const a=bbox(o),b=bbox(p);return a[0]<b[2]-1&&a[2]>b[0]+1&&a[1]<b[3]-1&&a[3]>b[1]+1});
 function pill(t,p,col){x.font='600 13px -apple-system,system-ui,sans-serif';const W=x.measureText(t).width+14||50;x.fillStyle=col;x.beginPath();x.roundRect(p.x-W/2,p.y-10,W,20,10);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(t,p.x,p.y+4.5)}
 function feedback(css){
   if(!cur||!(fresh===cur||odrag&&odrag.moved))return;
   x.save();x.setLineDash([6,5]);x.lineWidth=1.25;x.strokeStyle=css('--acc');for(const[a,b]of guides){const p=scr(a),q=scr(b);x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}x.restore();
-  if(clash(cur))pill('Si sovrappone',scr({x:cur.x,y:bbox(cur)[1]-20/k()}),'#d70015');
   if(!host||!walls.includes(host))return;
   const l=dist(host.a,host.b),ux=(host.b.x-host.a.x)/l,uy=(host.b.y-host.a.y)/l,u=(cur.x-host.a.x)*ux+(cur.y-host.a.y)*uy;
   const at=(s,h)=>scr({x:host.a.x+ux*s-uy*h,y:host.a.y+uy*s+ux*h}),h=-(host.t/2+22/k());
@@ -792,25 +790,33 @@ function drawObjects(css){
     if(it[4]){const t=o.t||20;x.fillStyle=css('--paper');x.fillRect(-o.w*K/2,-t*K/2-2.5,o.w*K,t*K+5);
       x.strokeRect(-o.w*K/2,-t*K/2,0,t*K);x.strokeRect(o.w*K/2,-t*K/2,0,t*K);
       if(it[4]===1)sym(t/2,o.d);else sym(-t/2,t)}
-    else{x.fillStyle=css('--paper');if(!isStair(o)){x.globalAlpha=.85;x.fillRect(-o.w*K/2,-o.d*K/2,o.w*K,o.d*K);x.globalAlpha=1}if(isStair(o))drawStair(o,K);else if(isFitModel(o))drawFitModel(o,K);else sym(-o.d/2,o.d)}
-    if(o===cur&&!isStair(o)&&clash(o)){x.strokeStyle='#d70015';x.lineWidth=2;x.strokeRect(-o.w*K/2,-o.d*K/2,o.w*K,o.d*K)}
-    if(o===cur&&!isStair(o)){x.strokeStyle=css('--acc');const b=bounds(o);x.setLineDash([]);x.lineWidth=1;x.strokeRect(-o.w*K/2-3,b[0]*K-3,o.w*K+6,(b[1]-b[0])*K+6)}
+    else{if(isStair(o))drawStair(o,K);else if(isFitModel(o))drawFitModel(o,K);else sym(-o.d/2,o.d)}
     x.restore();
   }
   feedback(css);
   $('obar').hidden=!cur||!objs.includes(cur)||!!fresh;
 }
 const bounds=o=>ALL[o.n][4]===1?[-(o.t||20)/2,(o.t||20)/2+o.d]:ALL[o.n][4]===2?[-(o.t||20)/2,(o.t||20)/2]:[-o.d/2,o.d/2];
-function objAt(m){
-  if(!showO)return -1;
-  const p={x:(m.x-ox)/k(),y:(m.y-oy)/k()};
-  for(let i=objs.length-1;i>=0;i--){const o=objs[i],dx=p.x-o.x,dy=p.y-o.y,u=Math.cos(o.r)*dx+Math.sin(o.r)*dy,v=(-Math.sin(o.r)*dx+Math.cos(o.r)*dy)*(o.my||1),b=bounds(o);
-    if(isStair(o)){if(stairParts(o).some(t=>{const co=Math.cos(t.r),si=Math.sin(t.r),a=u-t.x,b=v-t.y;return Math.abs(a*co+b*si)<=t.w/2+2&&Math.abs(-a*si+b*co)<=t.l/2+2}))return i}else if(Math.abs(u)<=o.w/2&&v>=b[0]&&v<=b[1])return i}
-  return -1;
+/* Model selection uses the actual drawn paths, not the rectangular bounding box.
+   Stroke hits take priority over interior hits to allow selecting overlapping models. */
+function modelHitPath(o){
+ const it=ALL[o.n],K=k(),P=new Path2D();if(!it)return P;
+ if(isStair(o)){for(const t of stairParts(o)){const q=new Path2D();q.rect(-t.w*K/2,-t.l*K/2,t.w*K,t.l*K);P.addPath(q,new DOMMatrix().translate(t.x*K,t.y*K).rotate(t.r*180/Math.PI))}return P}
+ if(isFitModel(o)){const w=o.w*K,d=o.d*K,b=Math.min(w,d,60*K);if(o.n==='Cucina a L dinamica'){P.moveTo(-w/2,-d/2);P.lineTo(w/2,-d/2);P.lineTo(w/2,-d/2+b);P.lineTo(-w/2+b,-d/2+b);P.lineTo(-w/2+b,d/2);P.lineTo(-w/2,d/2);P.closePath()}else P.rect(-w/2,-d/2,w,d);return P}
+ const t=o.t||20,y=it[4]===1?t/2:it[4]===2?-t/2:-o.d/2,h=it[4]===2?t:o.d;
+ P.addPath(PC[it[3]]||(PC[it[3]]=new Path2D(it[3])),new DOMMatrix().translate(-o.w*K/2,y*K).scale(o.w*K/100,h*K/100));
+ if(it[4])P.rect(-o.w*K/2,-t*K/2,o.w*K,t*K);return P
+}
+function objAt(m,cycle=false){
+ if(!showO)return -1;const p={x:(m.x-ox)/k(),y:(m.y-oy)/k()},stroke=[],inside=[];
+ x.save();x.setTransform(1,0,0,1,0,0);x.lineWidth=9;x.lineJoin='round';x.lineCap='round';x.setLineDash([]);
+ try{for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(!ALL[o.n])continue;const q=localCoords(o,p),u=q.u*(o.mx||1)*k(),v=q.v*(o.my||1)*k(),P=modelHitPath(o);
+ if(x.isPointInStroke(P,u,v))stroke.push(i);else if(x.isPointInPath(P,u,v))inside.push(i)}}finally{x.restore()}
+ const hits=stroke.concat(inside);if(cycle&&hits.length>1){const i=hits.indexOf(objs.indexOf(cur));return hits[(i+1)%hits.length]}return hits[0]??-1
 }
 function select(o){if(stairSketch&&o!==cur)cancelStairSketch();cur=o;stairPanel(o);$('fittools').hidden=!isFitModel(o);if(o){showO=true;$('vobj').setAttribute('aria-pressed',true)}if(o){$('ow').value=o.w;$('od').value=o.d;$('oname').textContent=o.label||o.n;$('oangle').value=Math.round((o.r||0)*180/Math.PI);$('anglelabel').hidden=onWall(o);$('orotleft').hidden=onWall(o);$('orot').textContent=ALL[o.n][4]?'Verso apertura':'Ruota 90°';$('oflip').textContent=ALL[o.n][4]?'Cerniera':'Specchia'}}
 function objDown(e){
-  const o=objs[objAt(mouse)]||null;select(o);if(!o)return false;
+  const o=objs[objAt(mouse,e.altKey)]||null;select(o);if(!o)return false;
   picks.clear();odrag={before:snapshot(),rotation:o.r,dx:o.x-(mouse.x-ox)/k(),dy:o.y-(mouse.y-oy)/k(),moved:false};c.setPointerCapture(e.pointerId);draw();return true;
 }
 function eFreeRotate(o){return !!o.freeRotation}
@@ -1214,7 +1220,7 @@ function stairData(o){return o.stair||(o.stair={rise:280,tread:28,auto:true,reve
 function rayWall(p,dx,dy){let hit=null;for(const r of rects())for(let i=0;i<4;i++){const a=r.pts[i],b=r.pts[(i+1)%4],ex=b.x-a.x,ey=b.y-a.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-8)continue;const t=((a.x-p.x)*ey-(a.y-p.y)*ex)/den,u=((a.x-p.x)*dy-(a.y-p.y)*dx)/den;if(t>.05&&u>=-1e-6&&u<=1+1e-6&&(hit===null||t<hit))hit=t}return hit}
 function fitStair(o){const st=stairData(o);if(!st.auto)return;if(st.path){refitPath(o);return}const co=Math.cos(o.r),si=Math.sin(o.r);if(rects().some(r=>r.inside(o)))return;let left=Infinity,right=Infinity;for(const v of [-o.d*.45,0,o.d*.45]){const p=localPoint(o,0,v),a=rayWall(p,-co,-si),b=rayWall(p,co,si);if(a!==null)left=Math.min(left,a);if(b!==null)right=Math.min(right,b)}if(Number.isFinite(left)&&Number.isFinite(right)&&left+right>=30&&left+right<=350){const shift=(right-left)/2;o.x+=co*shift;o.y+=si*shift;o.w=left+right}}
 function stairMetrics(o){const st=stairData(o),parts=stairParts(o),run=parts.filter(p=>!p.landing).reduce((a,p)=>a+p.l,0),n=Math.max(2,Math.min(150,Math.round(run/Math.max(10,st.tread||28))+1)),a=st.rise/n,p=run/(n-1);return{n,a,p,b:2*a+p,run}}
-function drawStair(o,K){const st=stairData(o),m=stairMetrics(o),parts=stairParts(o);for(const p of parts){x.save();x.translate(p.x*K,p.y*K);x.rotate(p.r);const w=p.w*K,d=p.l*K;x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper');x.fillRect(-w/2,-d/2,w,d);x.strokeRect(-w/2,-d/2,w,d);if(!p.landing){const n=Math.max(1,Math.round(p.l/Math.max(1,m.p)));x.beginPath();for(let i=1;i<n;i++){const y=-d/2+i*d/n;x.moveTo(-w/2,y);x.lineTo(w/2,y)}x.stroke();const sign=st.reverse?-1:1,tip=sign*d*.35;x.beginPath();x.moveTo(0,-tip);x.lineTo(0,tip);x.lineTo(-Math.min(8,w/4),tip-sign*9);x.moveTo(0,tip);x.lineTo(Math.min(8,w/4),tip-sign*9);x.stroke()}x.restore()}}
+function drawStair(o,K){const st=stairData(o),m=stairMetrics(o),parts=stairParts(o);for(const p of parts){x.save();x.translate(p.x*K,p.y*K);x.rotate(p.r);const w=p.w*K,d=p.l*K;x.strokeRect(-w/2,-d/2,w,d);if(!p.landing){const n=Math.max(1,Math.round(p.l/Math.max(1,m.p)));x.beginPath();for(let i=1;i<n;i++){const y=-d/2+i*d/n;x.moveTo(-w/2,y);x.lineTo(w/2,y)}x.stroke();const sign=st.reverse?-1:1,tip=sign*d*.35;x.beginPath();x.moveTo(0,-tip);x.lineTo(0,tip);x.lineTo(-Math.min(8,w/4),tip-sign*9);x.moveTo(0,tip);x.lineTo(Math.min(8,w/4),tip-sign*9);x.stroke()}x.restore()}}
 function stairPanel(o){const el=$('stairtools');el.hidden=!isStair(o);if(!isStair(o))return;const st=stairData(o);$('stairrise').value=st.rise;$('stairtread').value=st.tread;$('stairshape').value=st.shape||'straight';$('stairwidth').value=st.width||90;const t=$('stairtarget');t.replaceChildren(new Option('Nessun collegamento',''));ensureLevelIds();for(let i=0;i<levels.length;i++)if(i!==lv)t.add(new Option(levels[i].name,levels[i].uid));t.value=st.target||'';updateStairPanel(o)}
 function updateStairPanel(o){if(!isStair(o))return;const m=stairMetrics(o);$('stairinfo').textContent=m.n+' alzate · '+m.a.toFixed(1)+' / '+m.p.toFixed(1)+' cm · 2a+p '+m.b.toFixed(1);$('stairinfo').style.color=m.b>=60&&m.b<=65?'#16803b':'#b45309';$('stairfit').setAttribute('aria-pressed',stairData(o).auto)}
 function handleList(){const h=[];if(stairSketch)return h;if(tool==='sel'&&cur&&objs.includes(cur)&&!fresh){const o=cur;if(isStair(o)&&stairData(o).path){const p=stairData(o).path;for(const i of [0,p.length-1])h.push({o,type:'stairend',i,p:localPoint(o,p[i].x,p[i].y)});h.push({o,type:'rotate',p:localPoint(o,0,-o.d/2-24/k())})}else if(ALL[o.n][4]){for(const sign of [-1,1])h.push({o,type:'opening',sign,p:localPoint(o,sign*o.w/2,0)})}else if(!onWall(o)){for(const sign of [-1,1]){h.push({o,type:'width',sign,p:localPoint(o,sign*o.w/2,0)});h.push({o,type:'depth',sign,p:localPoint(o,0,sign*o.d/2)})}h.push({o,type:'rotate',p:localPoint(o,0,-o.d/2-24/k())})}}
