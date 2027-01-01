@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Planimetrie 2.4.1</title>
+<title>Planimetrie 2.5</title>
 <meta name="description" content="Disegno 2D di planimetrie su foglio millimetrato. Si tracciano muri con misure reali in scala, si selezionano, si annullano e si salvano i disegni.">
 
 <style>
@@ -199,35 +199,128 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:mi
 #obar .rotation-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #obar .rotation-row button{border:0;border-radius:9px;background:#f2f2f7;color:#007aff;font-weight:600}
 #obar .hint{font-size:11px;color:#86868b;line-height:1.4;margin:0}
+
+/* Unified interface: one design system, independent from the drawing palette. */
+:root{--ui-accent:#007aff;--ui-accent-dark:#0062cc;--ui-tint:#eaf3ff;--ui-text:#202124;--ui-muted:#686872;--ui-surface:#fff;--ui-field:#f1f2f6;--ui-glass:rgba(248,249,252,.96);--ui-border:rgba(34,40,60,.11);--ui-radius:20px;--ui-card:13px;--ui-shadow:0 12px 36px rgba(24,34,58,.15),0 1px 5px rgba(24,34,58,.05);--ui-header:linear-gradient(125deg,#087cf1,#5e5ce6);--ui-side:96px;--ui-panel:312px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif}
+button,input,select{font-family:inherit}
+button{transition:background .15s ease,box-shadow .15s ease,color .15s ease,transform .12s ease}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+#side{width:var(--ui-side);background:linear-gradient(180deg,#fcfdff,#f1f3f8);border-right:1px solid var(--ui-border);box-shadow:none;padding:10px 8px;gap:4px}
+#side h4{color:var(--ui-muted);font-size:9px;margin:12px 0 3px;letter-spacing:.07em}
+#side .nb{border-radius:13px;min-height:47px;color:#444853;font-size:11px;font-weight:600;gap:3px}
+#side .nb svg{width:21px;height:21px;transition:none}
+#side .nb:hover{background:#e8edf7;transform:none}
+#side .nb:hover svg{transform:none}
+#side .nb[aria-pressed=true],#side .nb[aria-expanded=true]{background:var(--ui-header);color:white;box-shadow:0 4px 10px #007aff25}
+#side .hist button{border:1px solid var(--ui-border);box-shadow:none;border-radius:12px}
+#side .hist button:hover{transform:none;background:var(--ui-tint);color:var(--ui-accent)}
+#logo svg{width:58px;height:58px}
+#appversion{font-size:9px;text-align:center;color:var(--ui-muted);letter-spacing:.03em;padding:3px 0}
+.pn,#obar,#lib,#fmenu,#vmenu,#lvmenu,#qbar,.sheet,#advanced,#view3d{background:var(--ui-glass);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:var(--ui-radius);box-shadow:var(--ui-shadow);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%)}
+.pn,#obar{width:var(--ui-panel);max-width:calc(100% - 24px);z-index:10;scrollbar-width:thin}
+#lib{width:var(--ui-panel);z-index:12}
+#fmenu,#vmenu,#lvmenu{left:calc(var(--ui-side) + 10px);top:12px;max-width:calc(100vw - var(--ui-side) - 22px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:12px}
+#fmenu{width:280px}#vmenu,#lvmenu{width:var(--ui-panel)}
+#fmenu .menu-heading,#lvmenu .menu-heading,#vmenu .menu-heading{margin:-12px -12px 12px}
+.head,.lh,#obar .object-head,.menu-heading,.ph,.dialog-heading{background:var(--ui-header);color:#fff;padding:14px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.head,.lh{position:sticky;top:0;z-index:2}
+.lh{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name close" "search search";gap:9px}
+.lh b{grid-area:name}.lh #lclose{grid-area:close;float:none}.lh input{grid-area:search;margin:0}
+.lh b::before{content:none}
+.menu-heading b,.dialog-heading b,.head b,.ph b,.lh b{font-size:16px;font-weight:650;letter-spacing:-.02em}
+.menu-heading small,.dialog-heading small,.head span,.ph span{display:block;color:#ffffffe0;font-size:11px;margin-top:3px}
+.head button,.lh #lclose,#obar .object-head button,.menu-heading button,.dialog-heading button,.ph button{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#ffffff30;color:#fff;padding:0;display:grid;place-items:center;line-height:1}
+.pn h2,#obar .inspector-section h4,.section-label{font-size:10px;letter-spacing:.065em;text-transform:uppercase;font-weight:700;color:var(--ui-muted)}
+.pn .group,#obar .inspector-section,.card,.rcat,#stats div,#cats details{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:var(--ui-card);box-shadow:none}
+.pn .group{padding:3px 10px}
+.pn .group label{font-size:12px;gap:6px;min-height:30px}
+.pn .group label+label{border-color:var(--ui-border)}
+.pn .group input:not([type=checkbox]),#obar input,#obar select,#lvmenu input,#fmenu input,#advanced input:not([type=checkbox]):not([type=range]),#view3d select{background:var(--ui-field);border:1px solid transparent;border-radius:9px;color:var(--ui-text);padding:7px 8px;font-size:13px;box-sizing:border-box}
+.pn .group input:not([type=checkbox]){width:94px;font-weight:500;max-width:48%}
+#rpanel #rname{position:static!important;width:145px!important;max-width:65%;text-align:left;z-index:auto}
+.pn .seg,#vmenu .seg{background:#e7eaf0;border-radius:10px;padding:3px}
+.pn .seg button,#vmenu .seg button{font-size:11px;border-radius:8px;padding:7px 3px;color:var(--ui-text)}
+.pn .seg button[aria-pressed=true],#vmenu .seg button[aria-pressed=true]{color:var(--ui-accent-dark);background:white;box-shadow:0 1px 4px #20242e18;font-weight:650}
+#papply,#dapply,#papplyr,#pvsave,#customadd,#stairdraw,#asok{background:var(--ui-accent)!important;color:white!important;border:0;border-radius:10px;font-weight:650;padding:10px 12px}
+#dapply{width:100%;margin-top:14px}
+.acts button,#obar .object-actions button,#obar .rotation-row button,#obar .inspector-section>button,#lvmenu .row button,.wide,#advanced section button,#view3d #threeclose,.pf button{background:var(--ui-tint);color:var(--ui-accent-dark);border:0;border-radius:10px;font-size:12px;font-weight:600;padding:9px}
+#pdel,#ddel,#odel,#lvdel,#qdel,#nodims,#del,#clear,#bgremove{color:#c92335!important;background:#fff0f1!important}
+#fmenu button:not(.menu-heading button){font-size:13px;min-height:35px;border-radius:9px;align-items:center;gap:6px}
+#fmenu button:not(.menu-heading button):hover{background:var(--ui-tint);color:var(--ui-accent-dark)}
+#fmenu hr{border-color:var(--ui-border);margin:8px 0}
+#fmenu .section-label{padding:4px 8px}
+#lvlist button{border:1px solid var(--ui-border);border-radius:10px;font-size:13px}
+#lvlist button[aria-pressed=true]{background:var(--ui-tint);color:var(--ui-accent-dark);border-color:#007aff55}
+#lvsee[aria-pressed=true],#qmanual[aria-pressed=true],#quickSnap[aria-pressed=true],#quickAngle[aria-pressed=true]{background:var(--ui-tint);color:var(--ui-accent-dark);border-color:#007aff55}
+.tiles4{gap:7px}.tiles4 button{padding:10px;border:1px solid var(--ui-border);border-radius:12px;gap:5px;font-size:12px;color:var(--ui-text)}
+.tiles4 button[aria-pressed=true]{background:var(--ui-tint);color:var(--ui-accent-dark);box-shadow:none;border-color:#007aff55}
+.tiles4 svg{width:19px;height:19px}
+#stats{gap:7px}#stats div{padding:8px 10px;color:var(--ui-muted);font-size:11px}#stats b{font-size:18px;color:var(--ui-text)}
+#cats{padding:10px}#cats summary{padding:9px 10px;font-size:13px}#cats summary i{width:27px;height:27px;background:var(--ui-tint);font-size:15px}
+#cats .tiles{gap:7px;padding:0 8px 8px}.tile{border:1px solid var(--ui-border);border-radius:10px;min-height:94px;box-shadow:none}
+.tile svg{height:56px;box-sizing:border-box;stroke-width:2;background:linear-gradient(#eef1f6 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,#eef1f6 1px,#fff 1px) 0 0/8px 8px}
+.tile:hover{transform:none;box-shadow:0 0 0 1px var(--ui-accent);border-color:var(--ui-accent)}
+#obar .object-head{position:sticky;top:0;z-index:2}
+#obar .inspector-body{gap:9px;padding:10px}#obar .inspector-section{padding:10px;gap:8px}
+#obar .hint,#obar #pathstatus{font-size:11px;color:var(--ui-muted)}
+#qbar{max-width:calc(100% - 24px);gap:7px;z-index:8;white-space:normal;padding:9px}
+#qbar button{font-size:11px;padding:8px 10px;border:1px solid transparent;border-radius:9px}
+#qchips button[aria-pressed=true]{background:var(--ui-tint);color:var(--ui-text);border-color:var(--c)}
+#qchips button[aria-pressed=true]::before{color:var(--c);content:"✓"}
+#mode{background:var(--ui-glass);color:var(--ui-muted);border:1px solid var(--ui-border);box-shadow:0 2px 8px #0000000a;font-size:11px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+#quicktools{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;align-items:center;padding:5px;background:var(--ui-glass);border:1px solid var(--ui-border);box-shadow:0 3px 12px #00000010;border-radius:12px;z-index:7}
+#quicktools button{background:transparent;color:var(--ui-muted);border:1px solid transparent;border-radius:8px;font-size:11px;padding:6px 8px;font-weight:600}
+#quicktools button:hover{background:var(--ui-field)}
+#quicktools[hidden]{display:none}
+footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(--ui-border);padding:7px 12px;min-height:15px}
+#advanced,#view3d{padding:0;max-height:88dvh;box-sizing:border-box;width:min(620px,92vw)}
+#view3d{width:min(900px,92vw)}
+.dialog-heading{position:sticky;top:0;z-index:2}
+.dialog-body{padding:14px;display:grid;gap:10px}
+#advanced section{border:1px solid var(--ui-border);background:white;border-radius:var(--ui-card);padding:12px}
+#advanced section>b{display:block;margin:0 0 8px;font-size:13px}
+#advanced section small{display:block;color:var(--ui-muted);font-size:11px;margin-top:7px}
+#advanced label,#view3d label{font-size:12px;color:var(--ui-muted)}
+#advanced input[type=checkbox],#advanced input[type=range],#view3d input[type=range]{accent-color:var(--ui-accent)}
+#advanced #advclose,#view3d #threeclose{width:100%;background:var(--ui-field);color:var(--ui-text)}
+#advanced::backdrop,#view3d::backdrop{background:#1b24394d;backdrop-filter:blur(4px)}
+#threecanvas{width:100%;height:auto;max-height:55vh;border-radius:12px;object-fit:contain}
+#view3d p{font-size:11px;color:var(--ui-muted);margin:0}
+.ph,.pf{flex:none}.pf{border-top:1px solid var(--ui-border);background:var(--ui-surface)}
+#pmodal .sheet{height:min(92%,900px)}
+@media(max-width:850px){:root{--ui-side:74px;--ui-panel:280px}#side .nb{font-size:10px}#logo svg{width:48px;height:48px}#side .hist{gap:3px}#side .hist button{width:28px;height:30px}#qbar{bottom:10px}#mode{max-width:75%}}
+@media(max-width:620px){:root{--ui-side:62px;--ui-panel:260px}#side{padding:7px 4px}#side .nb{font-size:9px}#side .nb svg{width:19px;height:19px}#side .hist{flex-direction:column;align-items:center}#quicktools{left:6px;bottom:6px}#quicktools button{padding:5px}#mode{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <nav id="side" aria-label="Menù principale">
 <div id="logo" role="img" aria-label="Planimetrie"><svg viewBox="0 0 64 64"><g class="smoke"><circle cx="45" cy="17" r="3"/><circle cx="48" cy="12" r="3.6"/><circle cx="45" cy="8" r="4"/></g><path class="chim" d="M41 20h8v14h-8z"/><path class="wallh" d="M14 32h36v26H14z"/><path class="roof" d="M8 35L32 15l24 20"/><path class="door" d="M28 58V45h10v13"/><path class="win" d="M19 40h6v6h-6z"/></svg></div>
-<h4>Disegna</h4>
+<div id="appversion">PLANIMETRIE · 2.5</div><h4>Disegna</h4>
 <button class="nb" id="sel" title="Seleziona (S)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-6 1 4 7-3 1.5-3.5-7L5 18z"/></svg><span>Seleziona</span></button>
 <button class="nb" id="wall" title="Muro (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 12h18M9 5v7M15 12v7"/></svg><span>Muro</span></button>
 <button class="nb" id="quota" title="Quote (Q)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span>Quota</span></button>
 <button class="nb" id="libbtn" title="Modelli" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V7h16v5M2 12h20v6H2zM4 18v2M20 18v2"/></svg><span>Modelli</span></button>
 <h4>Progetto</h4>
 <div class="lv"><button class="nb" id="lvbtn" title="Livelli" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>Livelli</span></button>
-<div id="lvmenu" hidden><h3>Livelli</h3><div id="lvlist"></div><label>Nome <input id="lvname"></label>
+<div id="lvmenu" hidden><div class="menu-heading"><div><b>Livelli</b><small>Organizza i piani del progetto</small></div><button id="lvclose" aria-label="Chiudi livelli">✕</button></div><div id="lvlist"></div><label>Nome <input id="lvname"></label>
 <div class="row"><button id="lvnew">+ Nuovo</button><button id="lvdup">Duplica</button><button id="lvdel">Elimina</button></div>
 <button class="sw2" id="lvsee" aria-pressed="true">Mostra gli altri livelli</button></div></div>
 <div class="fm"><button class="nb" id="filebtn" title="File" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg><span>File</span></button>
-<div id="fmenu" hidden>
-<button id="clear">Svuota livello</button>
+<div id="fmenu" hidden><div class="menu-heading"><div><b>File</b><small>Gestisci il progetto</small></div><button id="fclose" aria-label="Chiudi file">✕</button></div><div class="section-label">Progetto</div>
 <button id="open">Apri… <kbd>⌘O</kbd></button>
 <hr>
 <button id="save">Salva <kbd>⌘S</kbd></button>
 <button id="saveas">Salva con nome…</button>
 <div id="asbox" hidden><input id="fname" aria-label="Nome del progetto"><button id="asok">Salva con questo nome</button></div>
-<hr>
-<button id="dxf">Esporta DXF (geometria)</button><button id="png">Esporta immagine PNG <kbd>⌘E</kbd></button>
+<hr><div class="section-label">Esportazione</div>
+<button id="dxf">Esporta DXF (geometria)</button><button id="png">Esporta immagine PNG <kbd>⌘E</kbd></button><button id="filepdf">Esporta PDF <kbd>⌘P</kbd></button><hr><div class="section-label">Gestione livello</div><button id="clear">Svuota livello</button>
 </div></div>
 <div class="vm"><button class="nb" id="vbtn" title="Controlli" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Controlli</span></button>
 <div id="vmenu" role="dialog" aria-label="Controlli" hidden>
-<div class="vh"><b>Controlli</b><button id="vclose" aria-label="Chiudi">✕</button></div>
+<div class="menu-heading"><div><b>Controlli</b><small>Vista e impostazioni del disegno</small></div><button id="vclose" aria-label="Chiudi">✕</button></div><div class="section-label">Visualizzazione</div>
 <div class="tiles4">
 <button id="vgrid" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg><span>Griglia</span></button>
 <button id="meas" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/></svg><span>Stanze</span></button>
@@ -240,10 +333,10 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:mi
 <div class="card"><div class="ch"><span>Scala del disegno</span></div>
 <div class="seg" id="sseg"><button data-v="20">1:20</button><button data-v="50">1:50</button><button data-v="100">1:100</button><button data-v="200">1:200</button></div>
 <select id="scale" hidden><option>20</option><option>50</option><option selected>100</option><option>200</option></select></div>
-<div id="stats"></div>
+<div class="section-label">Riepilogo livello</div><div id="stats"></div>
 <button id="del" class="wide red">Elimina selezione</button>
 </div></div>
-<h4>Strumenti</h4><button class="nb" id="extra" title="Strumenti avanzati"><span>＋ Avanzati</span></button>
+<h4>Strumenti</h4><button class="nb" id="extra" title="Strumenti avanzati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.5 5.5l13 13M18.5 5.5l-13 13"/><circle cx="12" cy="12" r="4"/></svg><span>Avanzati</span></button>
 <button class="nb" id="copy" title="Copia (⌘C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copia</span></button><button class="nb" id="pastebtn" title="Incolla (⌘V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h6"/></svg><span>Incolla</span></button><button class="nb" id="pdf" title="PDF (⌘P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg><span>PDF</span></button>
 <div class="hist"><button id="undo" title="Annulla (⌘Z)" aria-label="Annulla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" title="Ripeti (⇧⌘Z)" aria-label="Ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
 <input id="thick" type="hidden" value="20"><input id="len" type="hidden"><input id="file" type="file" accept=".json" hidden>
@@ -293,7 +386,7 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:mi
 <div class="pv"><img id="pimg" alt="Anteprima del foglio da stampare"></div>
 <div class="pf"><span id="pvmsg" aria-live="polite"></span><button id="pvprint">Stampa…</button><button id="pvsave">Salva PDF</button></div>
 </div></div>
-<div id="mode" aria-live="polite"></div>
+<div id="mode" aria-live="polite"></div><div id="quicktools" aria-label="Controlli rapidi"><button id="quickSnap" aria-pressed="true" title="Aggancio a griglia e muri">Snap</button><button id="quickAngle" aria-pressed="false" title="Vincolo direzioni a 45 gradi">45°</button><button id="quickFit" title="Adatta allo schermo">Adatta</button></div>
 <div id="lib" hidden><div class="lh"><button id="lclose" aria-label="Chiudi modelli">✕</button><b>Modelli</b><input id="lsearch" type="search" placeholder="Cerca un modello" aria-label="Cerca un modello"></div><div id="cats"></div></div>
 <div id="obar" hidden><div class="object-head"><div><small>Proprietà modello</small><b id="oname"></b></div><button id="oclose" aria-label="Chiudi proprietà">✕</button></div><div class="inspector-body">
 <section class="inspector-section"><h4>Dimensioni · cm</h4><div class="fieldgrid"><label>Larghezza<input id="ow" type="number" min="5" step="1"></label><label>Profondità<input id="od" type="number" min="5" step="1"></label></div><p class="hint">Trascina le maniglie o inserisci una misura. Opzione + clic per selezionare un modello sovrapposto.</p></section>
@@ -302,12 +395,12 @@ body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:mi
 <section class="inspector-section" id="fittools" hidden><h4>Adattamento</h4><button id="fitmodel">Adatta tra pareti</button></section>
 <section class="inspector-section"><h4>Azioni</h4><div class="object-actions"><button id="odup">Duplica</button><button id="odel">Elimina</button></div></section></div></div>
 </main>
-<dialog id="advanced"><h3>Strumenti avanzati · 2.4.1</h3>
+<dialog id="advanced"><div class="dialog-heading"><div><b>Strumenti avanzati</b><small>Geometria, riferimenti ed esportazione</small></div><button id="advx" aria-label="Chiudi">✕</button></div><div class="dialog-body">
 <section><b>Geometria</b><div><button id="angle">Misura angolo (3 punti)</button><button id="report">Riepilogo superfici e perimetri</button></div><label><input id="snapToggle" type="checkbox" checked> Aggancio griglia / muri</label><label><input id="angleSnap" type="checkbox"> Direzioni a 45°</label></section>
 <section><b>Planimetria di riferimento (immagine)</b><div><input id="bgfile" type="file" accept="image/png,image/jpeg,image/webp"></div><label>Larghezza reale (m) <input id="bgwidth" type="number" min="0.1" step="0.1" value="10"></label><label> X (m) <input id="bgx" type="number" step="0.1" value="0"></label><label> Y (m) <input id="bgy" type="number" step="0.1" value="0"></label><label>Opacità <input id="bgopacity" type="range" min="0" max="1" step="0.05" value="0.4"></label><button id="bgremove">Rimuovi</button><small>La larghezza imposta la scala; X e Y sono riferiti all’origine del disegno.</small></section>
 <section><b>Arredo personalizzato rettangolare</b><div><label>Nome <input id="customname" type="text" maxlength="40" value="Arredo"></label><label>L (cm) <input id="customw" type="number" min="5" value="100"></label><label>P (cm) <input id="customd" type="number" min="5" value="60"></label><button id="customadd">Inserisci al centro</button></div></section>
-<section><button id="three">Vista 3D schematica</button><button id="backup">Esporta copia di sicurezza</button></section><div id="advstatus" aria-live="polite"></div><button id="advclose">Chiudi</button></dialog>
-<dialog id="view3d"><h3>Vista 3D volumetrica</h3><label>Livelli <select id="threelevels"><option value="active">Attivo</option><option value="all">Tutti</option></select></label><canvas id="threecanvas" width="900" height="650"></canvas><label>Rotazione <input id="orbit" type="range" min="0" max="360" value="45"></label><button id="threeclose">Chiudi</button><p>Modello volumetrico indicativo: aperture, arredi e scale semplificati; non è un modello esecutivo.</p></dialog>
+<section><button id="three">Apri vista 3D</button><button id="backup">Esporta copia di sicurezza</button></section><div id="advstatus" aria-live="polite"></div><button id="advclose">Chiudi</button></div></dialog>
+<dialog id="view3d"><div class="dialog-heading"><div><b>Vista 3D</b><small>Anteprima volumetrica del progetto</small></div><button id="threex" aria-label="Chiudi">✕</button></div><div class="dialog-body"><label>Livelli <select id="threelevels"><option value="active">Attivo</option><option value="all">Tutti</option></select></label><canvas id="threecanvas" width="900" height="650"></canvas><label>Rotazione <input id="orbit" type="range" min="0" max="360" value="45"></label><button id="threeclose">Chiudi</button><p>Modello volumetrico indicativo: aperture, arredi e scale semplificati; non è un modello esecutivo.</p></div></dialog>
 <footer id="info" aria-live="polite"></footer>
 <script>
 const $=id=>document.getElementById(id),$c=$('c');let c=$c,x=c.getContext('2d');
@@ -880,13 +973,13 @@ $('lsearch').oninput=()=>{const q=$('lsearch').value.toLowerCase();for(const d o
 $('lib').onkeydown=e=>e.stopPropagation();
 function floorArea(){return rooms().reduce((a,r)=>a+r.a,0)}
 function panelInfo(){
-  quoteBar();
-  $('mode').textContent=levels[lv].name+' · '+(!$('lib').hidden?'Modelli: trascina sulla pianta · Esc per chiudere':tool==='wall'?'Disegno muro · Esc per uscire':tool==='quota'?'Quota · Esc per uscire':'Seleziona');
+  quoteBar();syncQuickUI();
+  const modeText=levels[lv].name+' · '+(stairSketch?'Disegna scala':!$('lib').hidden?'Libreria modelli':tool==='wall'?'Disegna muro':tool==='quota'?(manualQuota?'Quota manuale':'Quote automatiche'):'Selezione');if($('mode').textContent!==modeText)$('mode').textContent=modeText;
   $('undo').disabled=!history.length;$('redo').disabled=!redos.length;
   $('zr').value=Math.log(z);[...$('sseg').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S));
   $('zlab').textContent=Math.round(z/4*100)+'%';
   if($('vmenu').hidden)return;
-  $('stats').innerHTML=[['Muri',walls.length],['Superficie',floorArea().toFixed(2).replace('.',',')+' m²'],['Quote',dims.length],['Modelli',objs.length]].map(([a,v])=>'<div>'+a+'<b>'+v+'</b></div>').join('');
+  const html=[['Muri',walls.length],['Superficie',floorArea().toFixed(2).replace('.',',')+' m²'],['Quote',dims.length],['Modelli',objs.length]].map(([a,v])=>'<div>'+a+'<b>'+v+'</b></div>').join('');if($('stats').innerHTML!==html)$('stats').innerHTML=html;
 }
 function vmenu(o){$('vmenu').hidden=!o;$('vbtn').setAttribute('aria-expanded',o);draw()}
 $('vbtn').onclick=()=>vmenu($('vmenu').hidden);
@@ -1185,7 +1278,7 @@ $('backup').onclick=()=>downloads.save({filename:fileName+'-backup-'+new Date().
 $('angle').onclick=()=>{setTool('sel');anglePoints=[];angleMode=true;$('advanced').close();msg='Angolo: scegli il primo punto, il vertice e il terzo punto.';draw()};
 $c.addEventListener('pointerdown',e=>{if(!angleMode||e.button!==0)return;e.stopImmediatePropagation();anglePoints.push(snap(pos(e)));if(anglePoints.length===3){const [a,b,c]=anglePoints,u=dist(a,b),v=dist(b,c);msg=u&&v?'Angolo: '+(Math.acos(Math.max(-1,Math.min(1,((a.x-b.x)*(c.x-b.x)+(a.y-b.y)*(c.y-b.y))/(u*v))))*180/Math.PI).toFixed(2)+'°':'Punti coincidenti: ripeti la misura.';angleMode=false}else msg='Angolo: '+(anglePoints.length===1?'seleziona il vertice.':'seleziona il terzo punto.');draw()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'){angleMode=false;anglePoints=[];draw()}},true);
-$('report').onclick=()=>{const r=rooms(),total=r.reduce((a,b)=>a+b.a,0),length=walls.reduce((a,w)=>a+len(w)/100,0);$('advstatus').textContent='Stanze rilevate: '+r.length+' · superficie interna stimata: '+total.toFixed(2)+' m² · sviluppo assi muri: '+length.toFixed(2)+' m. Il perimetro netto delle stanze non è ancora calcolato.'};
+$('report').onclick=()=>{const r=rooms(),total=r.reduce((a,b)=>a+b.a,0),length=walls.reduce((a,w)=>a+len(w)/100,0),exact=r.length>0&&r.every(v=>v.exact);$('advstatus').textContent='Stanze: '+r.length+' · superficie interna '+(exact?'':'stimata ')+total.toFixed(2)+' m² · assi muri: '+length.toFixed(2)+' m'+(exact?' · perimetri netti: '+r.reduce((a,v)=>a+v.perimeter,0).toFixed(2)+' m':'. Perimetri esatti non disponibili per tutte le stanze.')};
 $('bgfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const bitmap=await createImageBitmap(f),q=document.createElement('canvas'),ratio=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));q.width=Math.max(1,Math.round(bitmap.width*ratio));q.height=Math.max(1,Math.round(bitmap.height*ratio));q.getContext('2d').drawImage(bitmap,0,0,q.width,q.height);bitmap.close();setBackground({url:q.toDataURL('image/jpeg',.72),width:Math.max(.1,+$('bgwidth').value||10),x:+$('bgx').value||0,y:+$('bgy').value||0,opacity:+$('bgopacity').value});persist();$('advstatus').textContent='Immagine importata.'}catch{$('advstatus').textContent='Immagine non leggibile.'}e.target.value=''};
 for(const [id,key] of [['bgwidth','width'],['bgx','x'],['bgy','y'],['bgopacity','opacity']])$(id).oninput=()=>{if(bgData){const v=+$(id).value;if(Number.isFinite(v)&&(key!=='width'||v>0)){bgData[key]=v;persist();draw()}}};
 $('bgremove').onclick=()=>{setBackground(null);persist()};
@@ -1304,6 +1397,20 @@ $('stairdraw').onclick=()=>stairSketch?cancelStairSketch():beginStairSketch();
 $('oclose').onclick=()=>{cancelStairSketch();select(null);draw()};
 $('orotleft').onclick=()=>edit(o=>{if(!onWall(o)){o.r-=Math.PI/2;o.freeRotation=true;if(isStair(o))stairData(o).auto=false;$('oangle').value=Math.round(o.r*180/Math.PI)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&stairSketch){e.preventDefault();e.stopImmediatePropagation();cancelStairSketch()}},true);
+
+
+/* Unified menu controls; existing command IDs are retained. */
+function syncQuickUI(){const a=$('quickSnap'),b=$('quickAngle');a.setAttribute('aria-pressed',String($('snapToggle').checked));b.setAttribute('aria-pressed',String($('angleSnap').checked));$('quicktools').hidden=tool==='quota'||!$('lib').hidden||!!stairSketch}
+$('quickSnap').onclick=()=>{$('snapToggle').checked=!$('snapToggle').checked;draw()};
+$('quickAngle').onclick=()=>{$('angleSnap').checked=!$('angleSnap').checked;draw()};
+$('quickFit').onclick=()=>$('fit').click();
+$('fclose').onclick=()=>menu(false);
+$('lvclose').onclick=()=>lvmenu(false);
+$('filepdf').onclick=()=>{menu(false);$('pdf').click()};
+$('advx').onclick=()=>$('advanced').close();
+$('threex').onclick=()=>$('view3d').close();
+$('snapToggle').addEventListener('change',draw);
+$('angleSnap').addEventListener('change',draw);
 
 new ResizeObserver(draw).observe(c);
 matchMedia('(prefers-color-scheme:dark)').onchange=draw;
