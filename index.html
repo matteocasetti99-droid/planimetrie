@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Planimetrie 2.6</title>
+<title>Planimetrie 2.7</title>
 <meta name="description" content="Disegno 2D di planimetrie su foglio millimetrato. Si tracciano muri con misure reali in scala, si selezionano, si annullano e si salvano i disegni.">
 
 <style>
@@ -312,12 +312,27 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 #ctxmenu hr{border:0;border-top:1px solid var(--ui-border);margin:4px 5px}
 @media(max-width:850px){#sideScroll{padding:8px 5px}#side>.hist button{width:28px;height:30px}}
 @media(max-width:620px){#sideScroll{padding:7px 4px}#side>.hist{flex-direction:row;gap:3px}#side>.hist button{width:25px;height:30px}}
+
+#guideDialog{padding:0;width:min(940px,94vw);max-height:88dvh;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-glass);color:var(--ui-text);box-shadow:var(--ui-shadow);overflow:hidden}
+#guideDialog::backdrop{background:#1b24394d;backdrop-filter:blur(4px)}
+.guide-layout{display:grid;grid-template-columns:220px minmax(0,1fr);height:min(68vh,680px);min-height:0}
+.guide-layout aside{padding:12px;border-right:1px solid var(--ui-border);overflow:auto;background:var(--ui-field)}
+#guideSearch{width:100%;box-sizing:border-box;font-size:12px;margin-bottom:12px}
+#guideIndex{display:grid;gap:4px}#guideIndex button{text-align:left;border:0;background:transparent;padding:9px;font-size:12px;color:var(--ui-text)}
+#guideIndex button:hover,#guideIndex button[aria-current=true]{background:var(--ui-tint);color:var(--ui-accent-dark)}
+#guideContent{overflow:auto;padding:20px 24px;line-height:1.6;font-size:13px}
+#guideContent section{margin-bottom:20px;padding:14px 16px;border:1px solid var(--ui-border);border-radius:var(--ui-card);background:var(--ui-surface)}
+#guideContent h2{font-size:17px;margin:0 0 8px}#guideContent h3{font-size:13px;margin:14px 0 4px}#guideContent p{margin:6px 0}#guideContent ul{padding-left:20px}
+#guideContent kbd{background:var(--ui-field);border-radius:5px;padding:2px 5px;font:12px system-ui}
+#guideContent .note{border-left:3px solid var(--ui-accent);padding-left:10px;color:var(--ui-muted)}
+#wallLock,#wallLengthLock,#wallAngleLock{width:18px;height:18px;accent-color:var(--ui-accent)}
+@media(max-width:650px){.guide-layout{grid-template-columns:1fr;grid-template-rows:125px minmax(0,1fr)}.guide-layout aside{border-right:0;border-bottom:1px solid var(--ui-border)}#guideIndex{display:flex;flex-wrap:wrap}#guideIndex button{padding:5px}#guideContent{padding:12px}}
 </style>
 </head>
 <body>
 <nav id="side" aria-label="Menù principale"><div id="sideScroll">
 <div id="logo" role="img" aria-label="Planimetrie"><svg viewBox="0 0 64 64"><g class="smoke"><circle cx="45" cy="17" r="3"/><circle cx="48" cy="12" r="3.6"/><circle cx="45" cy="8" r="4"/></g><path class="chim" d="M41 20h8v14h-8z"/><path class="wallh" d="M14 32h36v26H14z"/><path class="roof" d="M8 35L32 15l24 20"/><path class="door" d="M28 58V45h10v13"/><path class="win" d="M19 40h6v6h-6z"/></svg></div>
-<div id="appversion">PLANIMETRIE · 2.6</div><h4>Disegna</h4>
+<div id="appversion">PLANIMETRIE · 2.7</div><h4>Disegna</h4>
 <button class="nb" id="sel" title="Seleziona (S)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-6 1 4 7-3 1.5-3.5-7L5 18z"/></svg><span>Seleziona</span></button>
 <button class="nb" id="wall" title="Muro (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 12h18M9 5v7M15 12v7"/></svg><span>Muro</span></button>
 <button class="nb" id="quota" title="Quote (Q)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span>Quota</span></button>
@@ -357,7 +372,7 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 </div></div>
 <h4>Strumenti</h4>
 <button class="nb" id="copy" title="Copia (⌘C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copia</span></button><button class="nb" id="pastebtn" title="Incolla (⌘V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h6"/></svg><span>Incolla</span></button><button class="nb" id="pdf" title="PDF (⌘P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg><span>PDF</span></button>
-<button class="nb" id="extra" title="Strumenti avanzati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.5 5.5l13 13M18.5 5.5l-13 13"/><circle cx="12" cy="12" r="4"/></svg><span>Avanzati</span></button></div><div class="hist"><button id="undo" title="Annulla (⌘Z)" aria-label="Annulla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" title="Ripeti (⇧⌘Z)" aria-label="Ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+<button class="nb" id="extra" title="Strumenti avanzati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.5 5.5l13 13M18.5 5.5l-13 13"/><circle cx="12" cy="12" r="4"/></svg><span>Avanzati</span></button><button class="nb" id="guidebtn" title="Guida all’utilizzo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01"/></svg><span>Guida</span></button></div><div class="hist"><button id="undo" title="Annulla (⌘Z)" aria-label="Annulla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" title="Ripeti (⇧⌘Z)" aria-label="Ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
 <input id="thick" type="hidden" value="20"><input id="len" type="hidden"><input id="file" type="file" accept=".json" hidden>
 </nav>
 <main><canvas id="c" aria-label="Foglio millimetrato"></canvas>
@@ -387,7 +402,7 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 </div>
 <div id="niche"><h2>Rientranza</h2><div class="seg" id="nside"><button data-v="no">Nessuna</button><button data-v="int">Interna</button><button data-v="est">Esterna</button></div>
 <div class="group"><label>Distanza dall’inizio (m) <input id="nat" type="number" step="0.05" min="0"></label><label>Larghezza (m) <input id="nw" type="number" step="0.05" min="0.05"></label><label>Profondità (cm) <input id="nd" type="number" min="1"></label></div></div>
-<button id="papply">Applica</button>
+<h2>Vincoli geometrici</h2><div class="group"><label>Blocca posizione <input id="wallLock" type="checkbox"></label><label>Blocca lunghezza <input id="wallLengthLock" type="checkbox"></label><label>Blocca direzione <input id="wallAngleLock" type="checkbox"></label></div><button id="papply">Applica</button>
 <div class="acts"><button id="pdup">Duplica</button><button id="pdel">Elimina</button></div>
 </div>
 <div id="dpanel" class="pn" role="dialog" aria-label="Modifica quota" hidden>
@@ -412,7 +427,7 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 <section class="inspector-section" id="rotationsection"><h4>Orientamento</h4><label id="anglelabel">Angolo (°)<input id="oangle" type="number" step="1"></label><div class="rotation-row"><button id="orotleft" title="Ruota a sinistra">↶ −90°</button><button id="orot">↻ 90°</button></div><div class="object-actions"><button id="oflip">Specchia</button></div></section>
 <section class="inspector-section" id="stairtools" hidden><h4>Scala parametrica</h4><button id="stairdraw">Disegna percorso</button><p id="pathstatus">Clic sul punto di partenza, trascina verso la salita e segui il vano.</p><div class="fieldgrid"><label>Forma<select id="stairshape"><option value="straight">Retta</option><option value="L">A L</option><option value="U">A U</option><option value="path">Percorso</option></select></label><label>Rampa · cm<input id="stairwidth" type="number" min="40" value="90"></label><label>Dislivello · cm<input id="stairrise" type="number" min="1" value="280"></label><label>Pedata · cm<input id="stairtread" type="number" min="10" value="28"></label></div><label>Arrivo<select id="stairtarget"></select></label><div class="object-actions"><button id="stairfit">Adatta al vano</button><button id="stairreverse">Inverti salita</button></div><span id="stairinfo"></span></section>
 <section class="inspector-section" id="fittools" hidden><h4>Adattamento</h4><button id="fitmodel">Adatta tra pareti</button></section>
-<section class="inspector-section"><h4>Azioni</h4><div class="object-actions"><button id="odup">Duplica</button><button id="odel">Elimina</button></div></section></div></div>
+<section class="inspector-section"><h4>Vincoli</h4><div class="object-actions"><button id="objLock" aria-pressed="false">Blocca posizione</button><button id="objSizeLock" aria-pressed="false">Blocca dimensioni</button><button id="objAngleLock" aria-pressed="false">Blocca rotazione</button></div></section><section class="inspector-section"><h4>Azioni</h4><div class="object-actions"><button id="odup">Duplica</button><button id="odel">Elimina</button></div></section></div></div>
 </main>
 <dialog id="advanced"><div class="dialog-heading"><div><b>Strumenti avanzati</b><small>Geometria, riferimenti ed esportazione</small></div><button id="advx" aria-label="Chiudi">✕</button></div><div class="dialog-body">
 <section><b>Geometria</b><div><button id="angle">Misura angolo (3 punti)</button><button id="report">Riepilogo superfici e perimetri</button></div><label><input id="snapToggle" type="checkbox" checked> Aggancio griglia / muri</label><label><input id="angleSnap" type="checkbox"> Direzioni a 45°</label></section>
@@ -420,7 +435,7 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 <section><b>Arredo personalizzato rettangolare</b><div><label>Nome <input id="customname" type="text" maxlength="40" value="Arredo"></label><label>L (cm) <input id="customw" type="number" min="5" value="100"></label><label>P (cm) <input id="customd" type="number" min="5" value="60"></label><button id="customadd">Inserisci al centro</button></div></section>
 <section><button id="three">Apri vista 3D</button><button id="backup">Esporta copia di sicurezza</button></section><div id="advstatus" aria-live="polite"></div><button id="advclose">Chiudi</button></div></dialog>
 <dialog id="view3d"><div class="dialog-heading"><div><b>Vista 3D</b><small>Anteprima volumetrica del progetto</small></div><button id="threex" aria-label="Chiudi">✕</button></div><div class="dialog-body"><label>Livelli <select id="threelevels"><option value="active">Attivo</option><option value="all">Tutti</option></select></label><canvas id="threecanvas" width="900" height="650"></canvas><label>Rotazione <input id="orbit" type="range" min="0" max="360" value="45"></label><button id="threeclose">Chiudi</button><p>Modello volumetrico indicativo: aperture, arredi e scale semplificati; non è un modello esecutivo.</p></div></dialog>
-<footer id="info" aria-live="polite"></footer><div id="ctxmenu" role="menu" aria-label="Azioni contestuali" hidden></div>
+<footer id="info" aria-live="polite"></footer><dialog id="guideDialog"><div class="dialog-heading"><div><b>Guida a Planimetrie</b><small>Manuale d’uso · Versione 2.7</small></div><button id="guideClose" aria-label="Chiudi guida">✕</button></div><div class="guide-layout"><aside><input id="guideSearch" type="search" placeholder="Cerca nella guida…" aria-label="Cerca nella guida"><nav id="guideIndex" aria-label="Indice della guida"></nav></aside><article id="guideContent"></article></div></dialog><div id="ctxmenu" role="menu" aria-label="Azioni contestuali" hidden></div>
 <script>
 const $=id=>document.getElementById(id),$c=$('c');let c=$c,x=c.getContext('2d');
 let walls=[],history=[],S=100,z=4,ox=40,oy=40,tool='sel',start=null,mouse={x:0,y:0},space=false,drag=null,shift=false,msg='',armed=false;
@@ -531,14 +546,16 @@ function drawDim(d,col,paper){
   const short=l<(x.measureText(txt).width||34)+6,inner=(n.x*Math.sin(g)-n.y*Math.cos(g))*s<0,y=inner?(short?27:14):(short?-18:-5);x.lineWidth=3;x.strokeStyle=paper;x.strokeText(txt,0,y);x.fillStyle=col;x.fillText(txt,0,y);x.restore();
 }
 function follow(change){
-  ensureIds();const old=walls.map(w=>({a:{...w.a},b:{...w.b},t:w.t,uid:w.uid}));
+  ensureIds();const old=walls.map(w=>({a:{...w.a},b:{...w.b},t:w.t,uid:w.uid,constraints:w.constraints?JSON.parse(JSON.stringify(w.constraints)):null}));
   const labels=tags().map(t=>({t,room:rooms().find(r=>r.has(t)),p:{x:t.x,y:t.y}}));
   const pts=dims.filter(d=>d.cat!=='mod').flatMap(d=>['p','q'].filter(e=>!d[e+'Ref']).map(e=>d[e])).concat(objs.filter(o=>onWall(o)&&!o.hostId));
   const refs=pts.map(p=>{let best=null;old.forEach((w,i)=>{const l=dist(w.a,w.b);if(l<.01)return;const ux=(w.b.x-w.a.x)/l,uy=(w.b.y-w.a.y)/l,u=(p.x-w.a.x)*ux+(p.y-w.a.y)*uy,v=(p.y-w.a.y)*ux-(p.x-w.a.x)*uy;const gap=Math.hypot(Math.max(0,-u,u-l),Math.max(0,Math.abs(v)-w.t/2));if(gap<=Math.max(8,w.t/2)&&(!best||gap<best.gap))best={i,u,v,l,gap}});return best});
   change();
+  if(!wallConstraintsOK(old,walls)||!hostedConstraintsOK(old,walls,objs)){old.forEach((v,i)=>{walls[i].a={...v.a};walls[i].b={...v.b};walls[i].t=v.t});msg='Modifica non eseguita: viola un vincolo geometrico.';return false}
   pts.forEach((p,i)=>{const r=refs[i];if(!r)return;const w=walls[r.i],l=len(w);if(!l)return;const ux=(w.b.x-w.a.x)/l,uy=(w.b.y-w.a.y)/l,u=r.u<0?r.u:r.u>r.l?l+r.u-r.l:r.u/r.l*l;p.x=w.a.x+ux*u-uy*r.v;p.y=w.a.y+uy*u+ux*r.v;if(objs.includes(p)){p.r=Math.atan2(uy,ux);if(ALL[p.n][4])p.t=w.t}});
   syncHosted();for(const o of objs.filter(isStair))fitStair(o);for(const o of objs.filter(isFitModel))fitModel(o);syncDims();
   const next=rooms();for(const {t,room,p} of labels){if(!room||next.some(r=>r.has(t)))continue;const candidates=next.filter(r=>r.box[0]<room.box[2]&&r.box[2]>room.box[0]&&r.box[1]<room.box[3]&&r.box[3]>room.box[1]);candidates.sort((a,b)=>dist(a.c,p)-dist(b.c,p));if(candidates.length){t.x=candidates[0].c.x;t.y=candidates[0].c.y}}
+  return true
 }
 function resize(d,L,fix){
  const p={...(fix==='p'?d.p:d.q)},q={...(fix==='p'?d.q:d.p)},l=dist(p,q);if(l<.01)return false;
@@ -552,7 +569,7 @@ function resize(d,L,fix){
  const moved=new Map();for(const w of chosen){for(const key of ['a','b']){const a=w[key];if(Math.abs(proj(a)-axis)<=.5&&proj(a)>l/2)moved.set(a,{x:a.x+ux*delta,y:a.y+uy*delta})}}
  if(!moved.size){msg='Impossibile individuare il lato da spostare';return false}
  for(const w of chosen){const a=moved.get(w.a)||w.a,b=moved.get(w.b)||w.b;if(dist(a,b)<1||((b.x-a.x)*(w.b.x-w.a.x)+(b.y-a.y)*(w.b.y-w.a.y))<=0){msg='Misura non valida: il muro si invertirebbe';return false}}
- follow(()=>{for(const w of chosen)for(const e of ['a','b'])if(moved.has(w[e]))w[e]=moved.get(w[e])});
+ if(!follow(()=>{for(const w of chosen)for(const e of ['a','b'])if(moved.has(w[e]))w[e]=moved.get(w[e])}))return false;
  const target=fix==='p'?d.q:d.p;target.x=q.x+ux*delta;target.y=q.y+uy*delta;const fixed=fix==='p'?d.p:d.q;fixed.x=p.x;fixed.y=p.y;bindDim(d);return true
 }
 
@@ -692,6 +709,7 @@ function openWallProperties(w){
   $('plen').value=one?(len(w)/100).toFixed(2):'';$('pthick').value=com(v=>v.t)??'';
   const h=com(v=>v.h||270);$('phei').value=h?(h/100).toFixed(2):'';
   choose('ptype',com(v=>v.k));choose('panchor','a');choose('ptex',com(v=>v.x||'tratteggio'));choose('pcol',com(v=>v.col||'#1d1d1f'));
+  for(const [id,key] of [['wallLock','position'],['wallLengthLock','length'],['wallAngleLock','angle']]){const v=com(w=>!!w.constraints?.[key]);$(id).checked=!!v;$(id).indeterminate=v===undefined}
   const ind=com(v=>!!v.ind);$('pind').checked=!!ind;$('pind').indeterminate=ind===undefined;
   const r=w.n;choose('nside',r?(r.side===inward(w)?'int':'est'):'no');$('nat').value=r?(r.at/100).toFixed(2):'0.50';$('nw').value=r?(r.w/100).toFixed(2):'1.00';$('nd').value=r?r.d:10;info();draw();
 }
@@ -726,9 +744,10 @@ function apply(){
   if(!ed)return;
   const t=+$('pthick').value,h=$('phei').value*100,one=ed.length===1,L=$('plen').value*100,fix=chosen('panchor');
   if(one&&!(L>0&&t>0&&h>0))return;
-  push();
+  const previous=snapshot(),oldHistory=history.slice(),oldRedos=redos.slice();push();
   if(!$('pind').indeterminate)for(const w of ed)w.ind=$('pind').checked;
-  follow(()=>{if(one){const w=ed[0],d=L-len(w);if(Math.abs(d)>.5){if(fix==='c'){stretch(w,'b',d/2);stretch(w,'a',d/2)}else stretch(w,fix==='a'?'b':'a',d)}}});
+  if(!follow(()=>{if(one){const w=ed[0],d=L-len(w);if(Math.abs(d)>.5){if(fix==='c'){stretch(w,'b',d/2);stretch(w,'a',d/2)}else stretch(w,fix==='a'?'b':'a',d)}}})){const saved=JSON.parse(previous);ed.forEach(w=>{const v=saved.walls.find(v=>v.uid===w.uid);if(v)w.ind=v.ind});history=oldHistory;redos=oldRedos;draw();return}
+  for(const w of ed){w.constraints=w.constraints||{};for(const [id,key] of [['wallLock','position'],['wallLengthLock','length'],['wallAngleLock','angle']])if(!$(id).indeterminate){if($(id).checked)w.constraints[key]=true;else delete w.constraints[key]}}
   for(const w of ed){
     if(t>0)w.t=t;if(h>0)w.h=h;
     for(const[id,key]of[['ptex','x'],['ptype','k'],['pcol','col']]){const v=chosen(id);if(v)w[key]=v}
@@ -742,7 +761,7 @@ $('pclose').onclick=closePanel;
 $('pdel').onclick=()=>remove();
 $('dclose').onclick=closePanel;
 $('dfix').onclick=e=>{if(e.target.dataset.v)choose('dfix',e.target.dataset.v)};
-$('dapply').onclick=()=>{const L=$('dval').value*100,o=+$('doff').value;if(!de||!(L>0))return;push();de.off=o;if(de.cat==='mod'){const o=objs.find(o=>o.id===de.id);if(o){o[de.key]=Math.round(L);if(onWall(o))place(o,true)}}else if(Math.abs(L-dist(de.p,de.q))>.5)resize(de,L,chosen('dfix'));persist();closePanel()};
+$('dapply').onclick=()=>{const L=$('dval').value*100,o=+$('doff').value;if(!de||!(L>0))return;push();de.off=o;if(de.cat==='mod'){const o=objs.find(o=>o.id===de.id);if(o&&!o.constraints?.size&&!(o.constraints?.position&&onWall(o))){o[de.key]=Math.round(L);if(onWall(o))place(o,true)}else if(o)msg='Dimensioni del modello bloccate.'}else if(Math.abs(L-dist(de.p,de.q))>.5&&!resize(de,L,chosen('dfix'))){de.off=JSON.parse(history.pop()).dims.find(v=>v.id===de.id&&v.cat===de.cat)?.off??de.off;draw();return}persist();closePanel()};
 $('ddel').onclick=()=>{push();dims=dims.filter(d=>d!==de);persist();closePanel()};
 $('dpanel').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id!=='dapply'){e.preventDefault();e.target.blur()}if(e.key==='Escape'){e.preventDefault();closePanel()}};
 $('redo').onclick=redo;
@@ -925,27 +944,27 @@ function objAt(m,cycle=false){
  if(x.isPointInStroke(P,u,v))stroke.push(i);else if(x.isPointInPath(P,u,v))inside.push(i)}}finally{x.restore()}
  const hits=stroke.concat(inside);if(cycle&&hits.length>1){const i=hits.indexOf(objs.indexOf(cur));return hits[(i+1)%hits.length]}return hits[0]??-1
 }
-function select(o){if(stairSketch&&o!==cur)cancelStairSketch();cur=o;stairPanel(o);$('fittools').hidden=!isFitModel(o);if(o){showO=true;$('vobj').setAttribute('aria-pressed',true)}if(o){$('ow').value=o.w;$('od').value=o.d;$('oname').textContent=o.label||o.n;$('oangle').value=Math.round((o.r||0)*180/Math.PI);$('anglelabel').hidden=onWall(o);$('orotleft').hidden=onWall(o);$('orot').textContent=ALL[o.n][4]?'Verso apertura':'Ruota 90°';$('oflip').textContent=ALL[o.n][4]?'Cerniera':'Specchia'}}
+function select(o){if(stairSketch&&o!==cur)cancelStairSketch();cur=o;refreshObjectLocks(o);stairPanel(o);$('fittools').hidden=!isFitModel(o);if(o){showO=true;$('vobj').setAttribute('aria-pressed',true)}if(o){$('ow').value=o.w;$('od').value=o.d;$('oname').textContent=o.label||o.n;$('oangle').value=Math.round((o.r||0)*180/Math.PI);$('anglelabel').hidden=onWall(o);$('orotleft').hidden=onWall(o);$('orot').textContent=ALL[o.n][4]?'Verso apertura':'Ruota 90°';$('oflip').textContent=ALL[o.n][4]?'Cerniera':'Specchia'}}
 function objDown(e){
   const o=objs[objAt(mouse,e.altKey)]||null;select(o);if(!o)return false;
-  picks.clear();odrag={before:snapshot(),rotation:o.r,origin:{x:o.x,y:o.y},pointer:{...mouse},duplicate:e.altKey,moved:false,dx:o.x-(mouse.x-ox)/k(),dy:o.y-(mouse.y-oy)/k(),moved:false};c.setPointerCapture(e.pointerId);draw();return true;
+  picks.clear();if(o.constraints?.position&&!e.altKey){msg='Posizione del modello bloccata.';draw();return true}odrag={before:snapshot(),rotation:o.r,origin:{x:o.x,y:o.y},pointer:{...mouse},duplicate:e.altKey,moved:false,dx:o.x-(mouse.x-ox)/k(),dy:o.y-(mouse.y-oy)/k(),moved:false};c.setPointerCapture(e.pointerId);draw();return true;
 }
 function eFreeRotate(o){return !!o.freeRotation}
 function objMove(){
-  if(!odrag||!cur)return;const deltaX=mouse.x-odrag.pointer.x,deltaY=mouse.y-odrag.pointer.y;if(!odrag.moved&&Math.hypot(deltaX,deltaY)<4)return;if(!odrag.moved&&odrag.duplicate){const o=JSON.parse(JSON.stringify(cur));o.id=newId();objs.push(o);select(o)}const g=$('snapToggle').checked?S/10:.01;
+  if(!odrag||!cur)return;const deltaX=mouse.x-odrag.pointer.x,deltaY=mouse.y-odrag.pointer.y;if(!odrag.moved&&Math.hypot(deltaX,deltaY)<4)return;if(!odrag.moved&&odrag.duplicate){const o=JSON.parse(JSON.stringify(cur));o.id=newId();o.constraints={};objs.push(o);select(o)}const g=$('snapToggle').checked?S/10:.01;
   let dx=deltaX/k(),dy=deltaY/k();if(shift&&!onWall(cur)){if(Math.abs(dx)>=Math.abs(dy))dy=0;else dx=0}cur.x=Math.round((odrag.origin.x+dx)/g)*g;cur.y=Math.round((odrag.origin.y+dy)/g)*g;const raw={x:cur.x,y:cur.y};const previous=odrag.host;place(cur,true);if(ALL[cur.n][4]&&host){const l=len(host)||1,v=((raw.y-host.a.y)*(host.b.x-host.a.x)-(raw.x-host.a.x)*(host.b.y-host.a.y))/l;if(Math.abs(v)>Math.max(3,host.t/4))cur.my=v<0?-1:1;odrag.host=host}else if(!onWall(cur)&&eFreeRotate(cur)&&!isStair(cur))cur.r=odrag.rotation;if(!shift||onWall(cur))optimize(cur);if(host&&onWall(cur)){const l=len(host)||1;cur.hostU=((cur.x-host.a.x)*(host.b.x-host.a.x)+(cur.y-host.a.y)*(host.b.y-host.a.y))/(l*l)}odrag.moved=true;
 }
 function objUp(){if(odrag&&odrag.moved){history.push(odrag.before);redos=[];persist()}odrag=null}
-function edit(f){if(!cur)return;push();f(cur);persist();draw()}
+function edit(f){if(!cur)return;const o=cur,base=JSON.parse(JSON.stringify(o)),h=history.slice(),rr=redos.slice();push();f(o);if(!objectConstraintsOK(base,o)){Object.assign(o,base);history=h;redos=rr;select(o);msg='Modifica non eseguita: modello vincolato.';draw();return}persist();draw()}
 $('orot').onclick=()=>edit(o=>{if(ALL[o.n][4])o.my=-(o.my||1);else if(!onWall(o)){o.r+=Math.PI/2;o.freeRotation=true;if(isStair(o)){stairData(o).auto=false;fitStair(o)}$('oangle').value=Math.round(o.r*180/Math.PI)}});
 $('oflip').onclick=()=>edit(o=>o.mx=-(o.mx||1));
-$('odup').onclick=()=>edit(o=>{const n={...JSON.parse(JSON.stringify(o)),id:Math.random().toString(36).slice(2)},step=onWall(o)?o.w+10:40;n.x+=onWall(o)?Math.cos(o.r)*step:step;n.y+=onWall(o)?Math.sin(o.r)*step:step;if(onWall(n))place(n,true);objs.push(n);select(n)});
+$('odup').onclick=()=>edit(o=>{const n={...JSON.parse(JSON.stringify(o)),constraints:{},id:Math.random().toString(36).slice(2)},step=onWall(o)?o.w+10:40;n.x+=onWall(o)?Math.cos(o.r)*step:step;n.y+=onWall(o)?Math.sin(o.r)*step:step;if(onWall(n))place(n,true);objs.push(n);select(n)});
 $('odel').onclick=()=>remove();
 let liveEdit=null;
 function beginLive(){if(cur&&(!liveEdit||liveEdit.o!==cur)){liveEdit={o:cur,before:snapshot()}}}
 function finishLive(){if(liveEdit){if(snapshot()!==liveEdit.before){history.push(liveEdit.before);redos=[];persist()}liveEdit=null}}
 for(const [id,key] of [['ow','w'],['od','d'],['oangle','r']]){
- const el=$(id);el.onfocus=beginLive;el.oninput=()=>{if(!cur||el.value==='')return;beginLive();const v=Number(el.value);if(!Number.isFinite(v))return;
+ const el=$(id);el.onfocus=beginLive;el.oninput=()=>{if(!cur||el.value==='')return;if((key==='r'&&cur.constraints?.angle)||(key!=='r'&&cur.constraints?.size)||(key!=='r'&&onWall(cur)&&cur.constraints?.position)){select(cur);msg='Parametro bloccato.';draw();return}beginLive();const v=Number(el.value);if(!Number.isFinite(v))return;
  if(key==='r'){if(!onWall(cur)){cur.r=v*Math.PI/180;cur.freeRotation=true;if(isStair(cur))stairData(cur).auto=false}}else if(v>=5){if(isStair(cur)&&stairData(cur).path){const st=stairData(cur);if(key==='w')st.width=v;else{const old=cur.d||1;st.path=st.path.map(p=>({x:p.x,y:p.y*v/old}))}st.auto=false;reboxStair(cur);draw();return}const old=cur.w;cur[key]=v;if(key==='w'&&ALL[cur.n][4]===1&&Math.abs(cur.d-old)<.1){cur.d=v;$('od').value=v}if(onWall(cur))place(cur,true)}draw()};el.onchange=()=>{finishLive();persist()};el.onblur=finishLive;
 }
 $('obar').onkeydown=e=>e.stopPropagation();
@@ -1115,7 +1134,7 @@ $('rclose').onclick=()=>closePanel();
 $('rpanel').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='rname'){e.preventDefault();e.target.blur()}if(e.key==='Escape'){e.preventDefault();closePanel()}};
 
 function wallGrab(e){
-  const sel=[...picks];if(!sel.length)return;
+  const sel=[...picks];if(!sel.length)return;if(sel.some(w=>w.constraints?.position)){msg='Posizione muro bloccata. Sblocca il vincolo nelle proprietà.';draw();return}
   wdrag={m:{...mouse},sel,orig:walls.map(w=>[{...w.a},{...w.b}]),oo:objs.map(o=>({x:o.x,y:o.y})),before:snapshot(),moved:false};c.setPointerCapture(e.pointerId);
 }
 function wallMove(){
@@ -1126,8 +1145,7 @@ function wallMove(){
   const linked=walls.some((w,i)=>!sel.includes(w)&&!w.ind&&orig[i].some(p=>ends.some(q=>same(p,q))));
   if(sel.length===1&&linked){const i=walls.indexOf(sel[0]),[a,b]=orig[i],l=dist(a,b)||1,nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l,t=Math.round((dx*nx+dy*ny)/st)*st;dx=nx*t;dy=ny*t}
   else{dx=Math.round(dx/st)*st;dy=Math.round(dy/st)*st}
-  wdrag.moved=true;
-  follow(()=>walls.forEach((w,i)=>['a','b'].forEach((key,j)=>{const p=orig[i][j],go=sel.includes(w)||!w.ind&&!sel.some(v=>v.ind)&&ends.some(q=>same(p,q));w[key]=go?{x:p.x+dx,y:p.y+dy}:{...p}})));
+  const changed=follow(()=>walls.forEach((w,i)=>['a','b'].forEach((key,j)=>{const p=orig[i][j],go=sel.includes(w)||!w.ind&&!sel.some(v=>v.ind)&&ends.some(q=>same(p,q));w[key]=go?{x:p.x+dx,y:p.y+dy}:{...p}})));if(changed)wdrag.moved=true;
 }
 function wallUp(){if(wdrag&&wdrag.moved){history.push(wdrag.before);redos=[];persist()}wdrag=null;roomKey=''}
 
@@ -1329,7 +1347,7 @@ function syncHosted(){for(const o of objs){if(!onWall(o)||!o.hostId)continue;con
 function isStair(o){return o&&o.n==='Scala dinamica'}
 function stairData(o){return o.stair||(o.stair={rise:280,tread:28,auto:true,reverse:false})}
 function rayWall(p,dx,dy){let hit=null;for(const r of rects())for(let i=0;i<4;i++){const a=r.pts[i],b=r.pts[(i+1)%4],ex=b.x-a.x,ey=b.y-a.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-8)continue;const t=((a.x-p.x)*ey-(a.y-p.y)*ex)/den,u=((a.x-p.x)*dy-(a.y-p.y)*dx)/den;if(t>.05&&u>=-1e-6&&u<=1+1e-6&&(hit===null||t<hit))hit=t}return hit}
-function fitStair(o){const st=stairData(o);if(!st.auto)return;if(st.path){refitPath(o);return}const co=Math.cos(o.r),si=Math.sin(o.r);if(rects().some(r=>r.inside(o)))return;let left=Infinity,right=Infinity;for(const v of [-o.d*.45,0,o.d*.45]){const p=localPoint(o,0,v),a=rayWall(p,-co,-si),b=rayWall(p,co,si);if(a!==null)left=Math.min(left,a);if(b!==null)right=Math.min(right,b)}if(Number.isFinite(left)&&Number.isFinite(right)&&left+right>=30&&left+right<=350){const shift=(right-left)/2;o.x+=co*shift;o.y+=si*shift;o.w=left+right}}
+function fitStair(o){if(o.constraints?.position||o.constraints?.size)return;const st=stairData(o);if(!st.auto)return;if(st.path){refitPath(o);return}const co=Math.cos(o.r),si=Math.sin(o.r);if(rects().some(r=>r.inside(o)))return;let left=Infinity,right=Infinity;for(const v of [-o.d*.45,0,o.d*.45]){const p=localPoint(o,0,v),a=rayWall(p,-co,-si),b=rayWall(p,co,si);if(a!==null)left=Math.min(left,a);if(b!==null)right=Math.min(right,b)}if(Number.isFinite(left)&&Number.isFinite(right)&&left+right>=30&&left+right<=350){const shift=(right-left)/2;o.x+=co*shift;o.y+=si*shift;o.w=left+right}}
 function stairMetrics(o){const st=stairData(o),parts=stairParts(o),run=parts.filter(p=>!p.landing).reduce((a,p)=>a+p.l,0),n=Math.max(2,Math.min(150,Math.round(run/Math.max(10,st.tread||28))+1)),a=st.rise/n,p=run/(n-1);return{n,a,p,b:2*a+p,run}}
 function drawStair(o,K){const st=stairData(o),m=stairMetrics(o),parts=stairParts(o);for(const p of parts){x.save();x.translate(p.x*K,p.y*K);x.rotate(p.r);const w=p.w*K,d=p.l*K;x.strokeRect(-w/2,-d/2,w,d);if(!p.landing){const n=Math.max(1,Math.round(p.l/Math.max(1,m.p)));x.beginPath();for(let i=1;i<n;i++){const y=-d/2+i*d/n;x.moveTo(-w/2,y);x.lineTo(w/2,y)}x.stroke();const sign=st.reverse?-1:1,tip=sign*d*.35;x.beginPath();x.moveTo(0,-tip);x.lineTo(0,tip);x.lineTo(-Math.min(8,w/4),tip-sign*9);x.moveTo(0,tip);x.lineTo(Math.min(8,w/4),tip-sign*9);x.stroke()}x.restore()}}
 function stairPanel(o){const el=$('stairtools');el.hidden=!isStair(o);if(!isStair(o))return;const st=stairData(o);$('stairrise').value=st.rise;$('stairtread').value=st.tread;$('stairshape').value=st.shape||'straight';$('stairwidth').value=st.width||90;const t=$('stairtarget');t.replaceChildren(new Option('Nessun collegamento',''));ensureLevelIds();for(let i=0;i<levels.length;i++)if(i!==lv)t.add(new Option(levels[i].name,levels[i].uid));t.value=st.target||'';updateStairPanel(o)}
@@ -1338,7 +1356,7 @@ function handleList(){const h=[];if(stairSketch)return h;if(tool==='sel'&&cur&&o
  if((tool==='sel'||tool==='quota')&&dsel.size===1){const d=[...dsel][0];if(d.cat!=='mod')for(const e of ['p','q'])h.push({type:'dimref',d,e,p:d[e]})}return h}
 function drawHandles(css){for(const h of handleList()){const p=scr(h.p);x.save();x.fillStyle='#fff';x.strokeStyle='#007aff';x.lineWidth=1.5;x.shadowColor='#00000022';x.shadowBlur=5;x.shadowOffsetY=1;x.beginPath();if(h.type==='rotate'){x.arc(p.x,p.y,9,0,Math.PI*2);x.fill();x.stroke();x.shadowBlur=0;x.fillStyle='#007aff';x.font='bold 14px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('↻',p.x,p.y)}else{x.roundRect(p.x-4.5,p.y-4.5,9,9,2.5);x.fill();x.stroke()}x.restore()}if(isStair(cur))updateStairPanel(cur)}
 var handleDrag=null;
-function handleDown(e){if(space||e.button!==0)return false;const h=handleList().find(h=>dist(scr(h.p),mouse)<10);if(!h)return false;handleDrag={...h,before:snapshot(),base:h.o?JSON.parse(JSON.stringify(h.o)):null,moved:false};c.setPointerCapture(e.pointerId);return true}
+function handleDown(e){if(space||e.button!==0)return false;const h=handleList().find(h=>dist(scr(h.p),mouse)<10);if(!h)return false;if(h.o&&(h.o.constraints?.position&&h.type!=='rotate'||h.o.constraints?.size&&h.type!=='rotate'||h.o.constraints?.angle&&h.type==='rotate')){msg='Maniglia bloccata da un vincolo.';draw();return true}handleDrag={...h,before:snapshot(),base:h.o?JSON.parse(JSON.stringify(h.o)):null,moved:false};c.setPointerCapture(e.pointerId);return true}
 function handleMove(){const h=handleDrag,p=worldMouse();if(!h)return;h.moved=true;if(h.type==='dimref'){h.d[h.e]=quotaPoint();const ref=makeRef(h.d[h.e]);if(ref)h.d[h.e+'Ref']=ref;else delete h.d[h.e+'Ref'];return}const o=h.o,b=h.base;if(h.type==='stairend'){const st=stairData(o),base=b.stair.path,q=localCoords(b,p),i=h.i,j=i===0?1:i-1,old=base[i],other=base[j];st.path=base.map(v=>({...v}));st.path[i]=Math.abs(old.x-other.x)>Math.abs(old.y-other.y)?{x:q.u,y:other.y}:{x:other.x,y:q.v};o.x=b.x;o.y=b.y;reboxStair(o);if(st.auto)refitPath(o);$('ow').value=Math.round(o.w);$('od').value=Math.round(o.d);return}if(h.type==='rotate'){o.r=Math.atan2(p.y-o.y,p.x-o.x)+Math.PI/2;if(shift)o.r=Math.round(o.r/(Math.PI/12))*Math.PI/12;o.freeRotation=true;if(isStair(o)){stairData(o).auto=false;fitStair(o)}}else{const q=localCoords(b,p),wide=h.type!=='depth',key=wide?'w':'d',v=wide?q.u:q.v,fixed=-h.sign*b[key]/2,size=Math.max(5,h.sign*(v-fixed)),mid=fixed+h.sign*size/2,center=localPoint(b,wide?mid:0,wide?0:mid);o[key]=size;o.x=center.x;o.y=center.y;if(h.type==='opening'){if(ALL[o.n][4]===1&&Math.abs(b.d-b.w)<.1)o.d=size;place(o,true)}if(isStair(o)){if(wide)stairData(o).auto=false;else fitStair(o)}}$('ow').value=Math.round(o.w*10)/10;$('od').value=Math.round(o.d*10)/10;$('oangle').value=Math.round(o.r*180/Math.PI)}
 function handleUp(){if(handleDrag?.moved&&handleDrag.o&&isFitModel(handleDrag.o)){handleDrag.o.autoFit=false;}if(handleDrag?.moved){history.push(handleDrag.before);redos=[];persist()}handleDrag=null}
 $('stairfit').onclick=()=>edit(o=>{if(isStair(o)){const st=stairData(o);st.auto=!st.auto;fitStair(o)}});
@@ -1368,7 +1386,7 @@ function stairParts(o){const st=stairData(o);if(Array.isArray(st.path)&&st.path.
  if(shape==='L'){parts.push({x:-w/2+b/2,y:b/2,w:b,l:d-b,r:0},{x:-w/2+b/2,y:-d/2+b/2,w:b,l:b,r:0,landing:true},{x:b/2,y:-d/2+b/2,w:b,l:w-b,r:-Math.PI/2});}
  else{parts.push({x:-w/2+b/2,y:b/2,w:b,l:d-b,r:Math.PI},{x:0,y:-d/2+b/2,w:w,l:b,r:0,landing:true},{x:w/2-b/2,y:b/2,w:b,l:d-b,r:0})}return parts}
 function isFitModel(o){return !!o&&['Cucina lineare dinamica','Cucina a L dinamica','Armadio a nicchia dinamico'].includes(o.n)}
-function fitModel(o){if(o.autoFit===false)return;const co=Math.cos(o.r),si=Math.sin(o.r),left=rayWall(o,-co,-si),right=rayWall(o,co,si);if(left!==null&&right!==null&&left+right>=30&&left+right<=1000&&!rects().some(r=>r.inside(o))){o.x+=co*(right-left)/2;o.y+=si*(right-left)/2;o.w=left+right}}
+function fitModel(o){if(o.autoFit===false||o.constraints?.position||o.constraints?.size)return;const co=Math.cos(o.r),si=Math.sin(o.r),left=rayWall(o,-co,-si),right=rayWall(o,co,si);if(left!==null&&right!==null&&left+right>=30&&left+right<=1000&&!rects().some(r=>r.inside(o))){o.x+=co*(right-left)/2;o.y+=si*(right-left)/2;o.w=left+right}}
 function drawFitModel(o,K){const w=o.w*K,d=o.d*K,b=Math.min(d,w,60*K);x.beginPath();if(o.n==='Cucina a L dinamica'){x.moveTo(-w/2,-d/2);x.lineTo(w/2,-d/2);x.lineTo(w/2,-d/2+b);x.lineTo(-w/2+b,-d/2+b);x.lineTo(-w/2+b,d/2);x.lineTo(-w/2,d/2);x.closePath();for(let i=1;i<Math.ceil(o.d/60);i++){const y=-d/2+i*60*K;if(y<d/2){x.moveTo(-w/2,y);x.lineTo(-w/2+b,y)}}}else{x.rect(-w/2,-d/2,w,d)}const n=Math.max(1,Math.ceil(o.w/60));for(let i=1;i<n;i++){const u=-w/2+i*w/n;x.moveTo(u,-d/2);x.lineTo(u,o.n==='Cucina a L dinamica'?-d/2+b:d/2)}x.stroke()}
 function drawArrival(css){ensureLevelIds();x.save();x.setLineDash([6,4]);x.strokeStyle='#5e5ce6';x.fillStyle='#5e5ce6';x.lineWidth=1.5;for(let i=0;i<levels.length;i++){if(i===lv)continue;for(const o of levels[i].objs||[]){if(!isStair(o)||o.stair?.target!==levels[lv].uid)continue;const p=scr(o);x.save();x.translate(p.x,p.y);x.rotate(o.r);x.strokeRect(-o.w*k()/2,-o.d*k()/2,o.w*k(),o.d*k());x.restore();x.font='12px system-ui';x.textAlign='center';x.fillText('Arrivo da '+levels[i].name,p.x,p.y)}}x.restore()}
 $('stairshape').onchange=()=>{if($('stairshape').value==='path'){beginStairSketch();return}edit(o=>{if(isStair(o)){const st=stairData(o);delete st.path;st.shape=$('stairshape').value;if(st.shape!=='straight'&&o.w<180)o.w=180;fitStair(o)}})};
@@ -1401,7 +1419,7 @@ function fitRoute(points,wanted,rs,auto=true){
  return{points:p,width,valid}
 }
 function refitPath(o){const st=stairData(o);if(!st.path||st.path.length<2)return;const world=st.path.map(p=>localPoint(o,p.x,p.y));if(Math.abs(Math.sin(o.r*2))>.001)return;const result=fitRoute(world,st.width||90,rects(),true);st.valid=result.valid;if(result.valid){st.width=result.width;st.path=result.points.map(p=>{const q=localCoords(o,p);return{x:q.u,y:q.v}});reboxStair(o)}}
-function beginStairSketch(){if(!isStair(cur))return;stairSketch={o:cur,before:snapshot()};closeLib();$('stairdraw').textContent='Annulla percorso';$('stairdraw').setAttribute('aria-pressed','true');$('pathstatus').textContent='Premi nel punto iniziale e trascina senza rilasciare. Cambia direzione di 90° per creare una svolta.';msg='Scala: traccia il percorso con il cursore.';draw()}
+function beginStairSketch(){if(!isStair(cur))return;if(cur.constraints?.position||cur.constraints?.size||cur.constraints?.angle){msg='Sblocca i vincoli della scala per ridisegnarla.';draw();return}stairSketch={o:cur,before:snapshot()};closeLib();$('stairdraw').textContent='Annulla percorso';$('stairdraw').setAttribute('aria-pressed','true');$('pathstatus').textContent='Premi nel punto iniziale e trascina senza rilasciare. Cambia direzione di 90° per creare una svolta.';msg='Scala: traccia il percorso con il cursore.';draw()}
 function cancelStairSketch(){stairSketch=null;stairStroke=null;$('stairdraw').textContent='Disegna percorso';$('stairdraw').setAttribute('aria-pressed','false');$('pathstatus').textContent='Clic e trascina lungo il vano per disegnare la rampa.';draw()}
 function startStairStroke(e){const p=worldMouse();stairStroke={points:[p],axis:null,end:p,result:null};c.setPointerCapture(e.pointerId);moveStairStroke()}
 function moveStairStroke(){const st=stairStroke;if(!st||!stairSketch)return;const p=worldMouse(),a=st.points[st.points.length-1],dx=p.x-a.x,dy=p.y-a.y,w=stairData(stairSketch.o).width||90,turn=Math.max(15,w*.28);if(!st.axis&&Math.hypot(dx,dy)>8/k())st.axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';if(!st.axis)return;let along=st.axis==='x'?dx:dy,cross=st.axis==='x'?dy:dx;
@@ -1449,10 +1467,10 @@ function openContext(e){
  const objectCommand=id=>()=>{selectObject();$(id).click()};
  const wallSelect=()=>{setTool('sel');picks=new Set([w]);draw()};
  const wallEdit=()=>{wallSelect();mouse=point;openWallProperties(w)};
- if(o){title=o.label||o.n;action('Proprietà',selectObject);if(isStair(o)){action('Disegna percorso',objectCommand('stairdraw'));action('Inverti salita',objectCommand('stairreverse'))}else if(ALL[o.n][4]){action('Inverti apertura',objectCommand('orot'));action('Cambia cerniera',objectCommand('oflip'))}else if(!onWall(o)){action('Ruota di 90°',objectCommand('orot'),'R');action('Specchia',objectCommand('oflip'),'F')}
+ if(o){title=o.label||o.n;action('Proprietà',selectObject);action(o.constraints?.position?'Sblocca posizione':'Blocca posizione',()=>{selectObject();toggleObjectLock('position')});if(isStair(o)){action('Disegna percorso',objectCommand('stairdraw'));action('Inverti salita',objectCommand('stairreverse'))}else if(ALL[o.n][4]){action('Inverti apertura',objectCommand('orot'));action('Cambia cerniera',objectCommand('oflip'))}else if(!onWall(o)){action('Ruota di 90°',objectCommand('orot'),'R');action('Specchia',objectCommand('oflip'),'F')}
  sep();action('Duplica',objectCommand('odup'));action('Copia',()=>{selectObject();copySel()},'⌘C');action('Elimina',objectCommand('odel'),'',true)}
  else if(d){title='Quota';action('Modifica misura',()=>{setTool('sel');openDim(d)});action('Seleziona riferimenti',()=>{setTool('quota');dsel=new Set([d]);draw()});sep();action('Elimina quota',()=>{setTool('sel');dsel=new Set([d]);remove()},'',true)}
- else if(w){title='Muro';action('Proprietà',wallEdit);action('Duplica',()=>{wallEdit();$('pdup').click()});action('Copia',()=>{wallSelect();copySel()},'⌘C');sep();action('Elimina muro',()=>{wallSelect();remove()},'',true)}
+ else if(w){title='Muro';action('Proprietà',wallEdit);action(w.constraints?.position?'Sblocca posizione':'Blocca posizione',()=>{wallSelect();push();w.constraints=w.constraints||{};w.constraints.position=!w.constraints.position;persist();draw()});action('Duplica',()=>{wallEdit();$('pdup').click()});action('Copia',()=>{wallSelect();copySel()},'⌘C');sep();action('Elimina muro',()=>{wallSelect();remove()},'',true)}
  else{if(room){title='Stanza';action('Dettagli e nome',()=>{setTool('sel');mouse=point;renameRoom();draw()});sep()}action('Incolla',paste,'⌘V',false,!clip);action('Inserisci modello',openLib);action('Disegna muro',()=>setTool('wall'),'M');action('Quota manuale',()=>{setTool('quota');if(!manualQuota)$('qmanual').click()},'Q');sep();action('Adatta allo schermo',()=>$('fit').click())}
  const h=document.createElement('div');h.className='ctx-title';h.textContent=title;el.append(h);
  for(const a of actions){if(!a){el.append(document.createElement('hr'));continue}const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.disabled=a.disabled;if(a.danger)b.className='danger';const label=document.createElement('span');label.textContent=a.label;b.append(label);if(a.key){const k=document.createElement('kbd');k.textContent=a.key;b.append(k)}b.onclick=()=>{closeContext();a.fn()};el.append(b)}
@@ -1462,6 +1480,42 @@ c.addEventListener('contextmenu',openContext);
 addEventListener('pointerdown',e=>{if(!$('ctxmenu').hidden&&!e.target.closest('#ctxmenu'))closeContext()},true);
 addEventListener('resize',closeContext);
 addEventListener('keydown',e=>{const el=$('ctxmenu');if(el.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeContext();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();const b=[...el.querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);if(b.length)b[(i+(e.key==='ArrowDown'?1:i<0?b.length: -1)+b.length)%b.length].focus()}},true);
+
+
+/* 2.7: persistent geometry guards. Constraints are stored on each element. */
+function wallConstraintsOK(old,next){
+ const angle=w=>Math.atan2(w.b.y-w.a.y,w.b.x-w.a.x),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ return old.every((a,i)=>{const b=next[i],c=a.constraints||{};if(!b||dist(b.a,b.b)<1)return false;
+ return !(c.position&&(dist(a.a,b.a)>.05||dist(a.b,b.b)>.05)||c.length&&Math.abs(dist(a.a,a.b)-dist(b.a,b.b))>.05||c.angle&&Math.abs(wrap(angle(a)-angle(b)))>.0001)})
+}
+function objectConstraintsOK(a,b){const c=a.constraints||{};return !(c.position&&dist(a,b)>.05||c.size&&(Math.abs(a.w-b.w)>.05||Math.abs(a.d-b.d)>.05)||c.angle&&Math.abs(Math.atan2(Math.sin(a.r-b.r),Math.cos(a.r-b.r)))>.0001)}
+function hostedConstraintsOK(old,next,objects){for(const o of objects){if(!o.hostId||!o.constraints||!onWall(o))continue;const i=old.findIndex(w=>w.uid===o.hostId);if(i<0)continue;const w=next[i],L=dist(w.a,w.b);if(L<1)return false;const ux=(w.b.x-w.a.x)/L,uy=(w.b.y-w.a.y)/L,open=ALL[o.n][4],side=o.hostSide||1,width=open?Math.min(o.w,L):o.w,u=Math.max(width/2,Math.min(L-width/2,(o.hostU??.5)*L)),v=open?0:side*(w.t+o.d)/2;const b={...o,w:width,x:w.a.x+ux*u-uy*v,y:w.a.y+uy*u+ux*v,r:Math.atan2(uy,ux)+(!open&&side<0?Math.PI:0)};if(!objectConstraintsOK(o,b))return false}return true}
+function refreshObjectLocks(o){for(const [id,key] of [['objLock','position'],['objSizeLock','size'],['objAngleLock','angle']])$(id).setAttribute('aria-pressed',String(!!o?.constraints?.[key]));if(o){$('ow').disabled=$('od').disabled=!!o.constraints?.size||!!(onWall(o)&&o.constraints?.position);$('oangle').disabled=!!o.constraints?.angle;$('orotleft').disabled=!!o.constraints?.angle;$('orot').disabled=!!o.constraints?.angle&&!ALL[o.n][4]}}
+function toggleObjectLock(key){if(!cur)return;push();cur.constraints=cur.constraints||{};cur.constraints[key]=!cur.constraints[key];refreshObjectLocks(cur);persist();draw()}
+for(const [id,key] of [['objLock','position'],['objSizeLock','size'],['objAngleLock','angle']])$(id).onclick=()=>toggleObjectLock(key);
+/* Versioned manual: update GUIDE and GUIDE_VERSION with every release. */
+const GUIDE_VERSION='2.7';
+const GUIDE=[
+['Inizia da qui','<p>Planimetrie disegna in centimetri reali su un foglio millimetrato. La scala controlla la rappresentazione; lo zoom non altera le misure.</p><p>Inizia dal perimetro, aggiungi i divisori, inserisci porte e finestre, poi arreda e quota. Il progetto viene salvato automaticamente nel browser; esporta anche copie JSON.</p>'],
+['Navigazione e controlli','<p>Scorri con due dita per spostare il foglio, pizzica per ingrandire in Safari oppure usa Ctrl/⌘ e rotella. Spazio + trascinamento sposta la vista. Controlli → Adatta allo schermo centra il disegno.</p><p>Attiva o disattiva griglia, quote, stanze e arredi. Snap aggancia griglia e muri; 45° vincola le direzioni di disegno. I due pulsanti cronologia rimangono in fondo alla barra.</p>'],
+['Muri','<p>Seleziona Muro (M), clicca l’inizio e poi ogni vertice. Maiusc forza orizzontale o verticale; digita una lunghezza in metri e premi Invio. Esc termina la catena.</p><p>Doppio clic o clic secondario → Proprietà: lunghezza, spessore, altezza, tipo, texture, colore, rientranza e punto fisso. Applica conferma. Muro indipendente limita la propagazione alle pareti collegate.</p>'],
+['Vincoli geometrici','<p>Doppio clic su un muro e apri Vincoli geometrici. Blocca posizione impedisce lo spostamento dei due estremi; blocca lunghezza permette spostamenti che conservano la misura; blocca direzione mantiene l’angolo originale. Premi Applica per registrare i vincoli. Per cambiare una misura bloccata, togli prima il vincolo e applica.</p><p>Nei modelli puoi bloccare posizione, dimensioni e rotazione con i pulsanti del pannello. Sono memorizzati nel progetto. Una modifica incompatibile dei muri viene rifiutata, anziché deformare il disegno. I vincoli non sono ancora un risolutore generale di equazioni: parallelismo fra due muri, perpendicolarità, simmetria e distanza reciproca non sono ancora disponibili.</p>'],
+['Quote','<p>Apri Quota (Q). Quota manuale: scegli due punti e poi la posizione della linea. Le categorie automatiche generano ingombri, aperture, divisori, stanze e arredi. Trascina la linea anche dall’altro lato del muro.</p><p>Doppio clic per cambiare misura o distanza della linea; scegli il riferimento fisso. Le maniglie agli estremi permettono di spostare i riferimenti. Una quota associata segue il muro; non tutte le quote libere sono associative. Maiusc + clic seleziona più quote.</p>'],
+['Stanze','<p>Chiudi completamente il contorno con i muri. Il sistema identifica le stanze e calcola superficie interna; per geometrie ortogonali supportate calcola anche il perimetro netto. Le geometrie inclinate sono stimate.</p><p>Doppio clic all’interno della stanza apre nome, superficie e modelli presenti. Controlli → Stanze mostra o nasconde le etichette.</p>'],
+['Modelli e arredi','<p>Apri Modelli, cerca per nome o categoria e trascina sulla pianta. Seleziona un arredo per modificare larghezza, profondità e angolo nel pannello. Usa le maniglie quadrate per ridimensionare e la maniglia circolare per ruotare.</p><p>I modelli sono trasparenti e possono sovrapporsi. Option + clic alterna quelli sovrapposti; Option + trascinamento duplica. Maiusc + trascinamento vincola lo spostamento degli arredi liberi. R ruota, F specchia. Cucine e armadi dinamici possono adattarsi tra pareti.</p>'],
+['Porte e finestre','<p>Trascina un’apertura sopra il muro. Le maniglie laterali cambiano la larghezza; trascina lungo la parete per riposizionarla. Il pulsante Verso apertura inverte il lato della porta; Cerniera la specchia. Gli elementi associati seguono il muro quando viene modificato.</p>'],
+['Scale dinamiche','<p>Inserisci Scala dinamica dalla libreria. Puoi scegliere Retta, A L, A U oppure Disegna percorso. Premi nel punto iniziale e trascina lungo il vano, cambiando direzione di 90° per creare una svolta e un pianerottolo. Rilascia con anteprima blu; il rosso indica interferenze o percorso non valido.</p><p>Imposta larghezza rampa, dislivello, pedata e verso di salita. Adatta al vano ricerca le facce dei muri; puoi disattivarlo. La relazione 2a+p è indicativa, non una verifica normativa. Seleziona Arrivo per collegare il piano superiore. Vani complessi possono richiedere regolazioni manuali.</p>'],
+['Livelli','<p>Livelli → Nuovo crea un piano; Duplica copia la geometria. Seleziona un livello per lavorarci, rinominalo o mostra gli altri in trasparenza. Il dislivello iniziale tra piani è 280 cm. Le scale collegate mostrano il riferimento di arrivo; il solaio non viene forato automaticamente.</p>'],
+['Menu contestuale','<p>Clic secondario sul foglio: il menu cambia in base a muro, quota, modello, scala o stanza. Offre proprietà, copia, duplicazione, rotazione, blocco posizione ed eliminazione secondo l’elemento. Esc chiude il menu.</p>'],
+['File, salvataggi ed esportazioni','<p>File → Apri carica un progetto JSON. Salva e Salva con nome esportano il progetto. Il salvataggio automatico locale non è una sincronizzazione cloud: conserva una copia JSON prima di aggiornamenti o cambi di dispositivo.</p><p>Esporta PNG, PDF o DXF. Il DXF contiene geometria semplificata, non tutte le caratteristiche parametriche. Svuota livello richiede conferma.</p>'],
+['Strumenti avanzati e 3D','<p>Misura angolo con tre punti, consulta il riepilogo delle superfici, importa un’immagine di riferimento calibrandone la larghezza reale, regola posizione e opacità, crea un arredo rettangolare personalizzato ed esporta una copia di sicurezza.</p><p>Vista 3D: seleziona il piano attivo oppure tutti i livelli e ruota l’anteprima. Muri, aperture associate, arredi e scale sono rappresentati in modo volumetrico semplificato, non esecutivo.</p>'],
+['Scorciatoie','<p><kbd>S</kbd> Selezione · <kbd>M</kbd> Muro · <kbd>Q</kbd> Quote · <kbd>Esc</kbd> Annulla modalità · <kbd>⌘Z</kbd> Annulla · <kbd>⇧⌘Z</kbd> Ripeti · <kbd>⌘C</kbd> Copia · <kbd>⌘V</kbd> Incolla · <kbd>⌘S</kbd> Salva · <kbd>⌘O</kbd> Apri · <kbd>⌘E</kbd> PNG · <kbd>⌘P</kbd> PDF · <kbd>R</kbd> Ruota · <kbd>F</kbd> Specchia · <kbd>Canc</kbd> Elimina.</p>'],
+['Versioni e limiti','<p>2.7: vincoli persistenti locali e manuale integrato. 2.6: menu contestuali, trackpad e cronologia fissa. 2.5: grafica unificata. 2.4: percorso scale e modelli trasparenti. 2.3: stanze ortogonali, scale a L/U e 3D volumetrico. 2.2: riferimenti e maniglie. 2.1: quote manuali e modelli ampliati.</p><p class="note">La guida è parte dell’applicazione e va aggiornata a ogni versione. I vincoli avanzati tra elementi, i gruppi, i materiali e il 3D realistico sono sviluppi successivi. Non utilizzare il disegno come unico documento esecutivo.</p>']
+];
+function renderGuide(){const q=$('guideSearch').value.trim().toLocaleLowerCase('it'),index=$('guideIndex'),content=$('guideContent');index.replaceChildren();content.replaceChildren();let n=0;GUIDE.forEach(([title,html],i)=>{const probe=document.createElement('div');probe.innerHTML=html;if(q&&!((title+' '+probe.textContent).toLocaleLowerCase('it').includes(q)))return;n++;const section=document.createElement('section');section.id='guide-section-'+i;const h=document.createElement('h2');h.textContent=title;section.append(h);const body=document.createElement('div');body.innerHTML=html;section.append(body);content.append(section);const b=document.createElement('button');b.textContent=title;b.onclick=()=>{section.scrollIntoView({block:'start',behavior:'smooth'});for(const v of index.children)v.removeAttribute('aria-current');b.setAttribute('aria-current','true')};index.append(b)});if(!n)content.textContent='Nessun risultato. Prova con un’altra parola.';content.scrollTop=0}
+$('guidebtn').onclick=()=>{closeContext();menu(false);vmenu(false);lvmenu(false);$('guideSearch').value='';renderGuide();$('guideDialog').showModal()};
+$('guideClose').onclick=()=>$('guideDialog').close();$('guideSearch').oninput=renderGuide;
+$('guideDialog').addEventListener('keydown',e=>e.stopPropagation());
 
 new ResizeObserver(draw).observe(c);
 matchMedia('(prefers-color-scheme:dark)').onchange=draw;
