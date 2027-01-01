@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Planimetrie 2.5</title>
+<title>Planimetrie 2.6</title>
 <meta name="description" content="Disegno 2D di planimetrie su foglio millimetrato. Si tracciano muri con misure reali in scala, si selezionano, si annullano e si salvano i disegni.">
 
 <style>
@@ -293,12 +293,31 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 @media(max-width:850px){:root{--ui-side:74px;--ui-panel:280px}#side .nb{font-size:10px}#logo svg{width:48px;height:48px}#side .hist{gap:3px}#side .hist button{width:28px;height:30px}#qbar{bottom:10px}#mode{max-width:75%}}
 @media(max-width:620px){:root{--ui-side:62px;--ui-panel:260px}#side{padding:7px 4px}#side .nb{font-size:9px}#side .nb svg{width:19px;height:19px}#side .hist{flex-direction:column;align-items:center}#quicktools{left:6px;bottom:6px}#quicktools button{padding:5px}#mode{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 2.6: scrollable tools, fixed history dock, contextual actions */
+#side{overflow:visible;min-height:0;padding:0;gap:0}
+#sideScroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:10px 8px;display:flex;flex-direction:column;gap:4px}
+#sideScroll>*{flex:none}
+#side>.hist{flex:0 0 auto;margin:0;padding:10px 4px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--ui-border);background:#f5f7fb;box-shadow:0 -4px 12px #24304a08}
+#side>.hist button{width:36px;height:36px}
+#side>.hist button:disabled{opacity:.42}
+#ctxmenu{position:fixed;z-index:80;min-width:215px;max-width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:6px;box-sizing:border-box;background:var(--ui-glass);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:14px;box-shadow:var(--ui-shadow);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+#ctxmenu[hidden]{display:none}
+#ctxmenu .ctx-title{padding:7px 10px 5px;color:var(--ui-muted);font-size:10px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;overflow-wrap:anywhere}
+#ctxmenu button{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;border:0;border-radius:8px;background:transparent;color:var(--ui-text);font-size:13px;text-align:left;padding:8px 10px}
+#ctxmenu button:hover,#ctxmenu button:focus-visible{background:var(--ui-tint);color:var(--ui-accent-dark);outline:none}
+#ctxmenu button.danger{color:#c92335}
+#ctxmenu button:disabled{opacity:.4}
+#ctxmenu kbd{font:11px system-ui;color:var(--ui-muted)}
+#ctxmenu hr{border:0;border-top:1px solid var(--ui-border);margin:4px 5px}
+@media(max-width:850px){#sideScroll{padding:8px 5px}#side>.hist button{width:28px;height:30px}}
+@media(max-width:620px){#sideScroll{padding:7px 4px}#side>.hist{flex-direction:row;gap:3px}#side>.hist button{width:25px;height:30px}}
 </style>
 </head>
 <body>
-<nav id="side" aria-label="Menù principale">
+<nav id="side" aria-label="Menù principale"><div id="sideScroll">
 <div id="logo" role="img" aria-label="Planimetrie"><svg viewBox="0 0 64 64"><g class="smoke"><circle cx="45" cy="17" r="3"/><circle cx="48" cy="12" r="3.6"/><circle cx="45" cy="8" r="4"/></g><path class="chim" d="M41 20h8v14h-8z"/><path class="wallh" d="M14 32h36v26H14z"/><path class="roof" d="M8 35L32 15l24 20"/><path class="door" d="M28 58V45h10v13"/><path class="win" d="M19 40h6v6h-6z"/></svg></div>
-<div id="appversion">PLANIMETRIE · 2.5</div><h4>Disegna</h4>
+<div id="appversion">PLANIMETRIE · 2.6</div><h4>Disegna</h4>
 <button class="nb" id="sel" title="Seleziona (S)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-6 1 4 7-3 1.5-3.5-7L5 18z"/></svg><span>Seleziona</span></button>
 <button class="nb" id="wall" title="Muro (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 12h18M9 5v7M15 12v7"/></svg><span>Muro</span></button>
 <button class="nb" id="quota" title="Quote (Q)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span>Quota</span></button>
@@ -336,9 +355,9 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 <div class="section-label">Riepilogo livello</div><div id="stats"></div>
 <button id="del" class="wide red">Elimina selezione</button>
 </div></div>
-<h4>Strumenti</h4><button class="nb" id="extra" title="Strumenti avanzati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.5 5.5l13 13M18.5 5.5l-13 13"/><circle cx="12" cy="12" r="4"/></svg><span>Avanzati</span></button>
+<h4>Strumenti</h4>
 <button class="nb" id="copy" title="Copia (⌘C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copia</span></button><button class="nb" id="pastebtn" title="Incolla (⌘V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h6"/></svg><span>Incolla</span></button><button class="nb" id="pdf" title="PDF (⌘P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg><span>PDF</span></button>
-<div class="hist"><button id="undo" title="Annulla (⌘Z)" aria-label="Annulla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" title="Ripeti (⇧⌘Z)" aria-label="Ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+<button class="nb" id="extra" title="Strumenti avanzati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.5 5.5l13 13M18.5 5.5l-13 13"/><circle cx="12" cy="12" r="4"/></svg><span>Avanzati</span></button></div><div class="hist"><button id="undo" title="Annulla (⌘Z)" aria-label="Annulla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" title="Ripeti (⇧⌘Z)" aria-label="Ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
 <input id="thick" type="hidden" value="20"><input id="len" type="hidden"><input id="file" type="file" accept=".json" hidden>
 </nav>
 <main><canvas id="c" aria-label="Foglio millimetrato"></canvas>
@@ -401,7 +420,7 @@ footer{font-size:11px;color:var(--ui-muted);background:#fafbfc;border-color:var(
 <section><b>Arredo personalizzato rettangolare</b><div><label>Nome <input id="customname" type="text" maxlength="40" value="Arredo"></label><label>L (cm) <input id="customw" type="number" min="5" value="100"></label><label>P (cm) <input id="customd" type="number" min="5" value="60"></label><button id="customadd">Inserisci al centro</button></div></section>
 <section><button id="three">Apri vista 3D</button><button id="backup">Esporta copia di sicurezza</button></section><div id="advstatus" aria-live="polite"></div><button id="advclose">Chiudi</button></div></dialog>
 <dialog id="view3d"><div class="dialog-heading"><div><b>Vista 3D</b><small>Anteprima volumetrica del progetto</small></div><button id="threex" aria-label="Chiudi">✕</button></div><div class="dialog-body"><label>Livelli <select id="threelevels"><option value="active">Attivo</option><option value="all">Tutti</option></select></label><canvas id="threecanvas" width="900" height="650"></canvas><label>Rotazione <input id="orbit" type="range" min="0" max="360" value="45"></label><button id="threeclose">Chiudi</button><p>Modello volumetrico indicativo: aperture, arredi e scale semplificati; non è un modello esecutivo.</p></div></dialog>
-<footer id="info" aria-live="polite"></footer>
+<footer id="info" aria-live="polite"></footer><div id="ctxmenu" role="menu" aria-label="Azioni contestuali" hidden></div>
 <script>
 const $=id=>document.getElementById(id),$c=$('c');let c=$c,x=c.getContext('2d');
 let walls=[],history=[],S=100,z=4,ox=40,oy=40,tool='sel',start=null,mouse={x:0,y:0},space=false,drag=null,shift=false,msg='',armed=false;
@@ -621,7 +640,7 @@ function render(){raf=0;ensureIds();ensureLevelIds();if(typeof dsel==='object')s
   if(anglePoints.length&&!printing){x.save();x.strokeStyle='#007aff';x.fillStyle='#007aff';x.lineWidth=2;x.beginPath();anglePoints.map(scr).forEach((p,i)=>{i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)});x.stroke();for(const p of anglePoints.map(scr)){x.beginPath();x.arc(p.x,p.y,4,0,Math.PI*2);x.fill()}x.restore()}
   $('info').textContent=msg||(tool==='quota'?'Quota manuale: scegli due punti e poi la posizione della linea. Trascina una quota per cambiare lato; doppio clic per modificare.':tool==='wall'?'Clic per iniziare e continuare un muro, Esc per finire. Maiusc: orizzontale o verticale.':picks.size?picks.size+' muri selezionati. Doppio clic per modificarli, Canc per eliminarli.':'Clic o trascina un riquadro per selezionare. Maiusc+clic aggiunge o toglie.')+' Scala 1:'+S+'.';
 }
-function setTool(t){if(typeof stairSketch!=='undefined'&&stairSketch)cancelStairSketch();if(typeof dsel==='object')dsel.clear();closeLib();menu(false);vmenu(false);lvmenu(false);if(t==='quota'){showD=true;$('vdim').setAttribute('aria-pressed',true)}cur=null;tool=t;start=null;qp=[];msg='';for(const i of ['wall','sel','quota'])$(i).setAttribute('aria-pressed',t===i);closePanel()}
+function setTool(t){if(typeof closeContext==='function')closeContext();if(typeof stairSketch!=='undefined'&&stairSketch)cancelStairSketch();if(typeof dsel==='object')dsel.clear();closeLib();menu(false);vmenu(false);lvmenu(false);if(t==='quota'){showD=true;$('vdim').setAttribute('aria-pressed',true)}cur=null;tool=t;start=null;qp=[];msg='';for(const i of ['wall','sel','quota'])$(i).setAttribute('aria-pressed',t===i);closePanel()}
 const pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 c.onpointerdown=e=>{
   mouse=pos(e);shift=e.shiftKey;msg='';
@@ -656,12 +675,16 @@ c.onpointerup=c.onpointercancel=e=>{if(stairStroke){endStairStroke(e.type==='poi
 c.ondblclick=e=>{
   mouse=pos(e);
   if(walls.length>before){walls.pop();history.pop();persist()}
-  start=null;box=null;if(objAt(mouse)>=0){draw();return}
+  start=null;box=null;const oi=objAt(mouse);if(oi>=0){closePanel();select(objs[oi]);draw();return}
   const di=dimHit();
   if(di>=0){openDim(dims[di]);return}
   if(false){$('dpanel').hidden=false;$('dval').value=(dist(de.p,de.q)/100).toFixed(2);$('doff').value=Math.round(de.off);choose('dfix','p');draw();return}
   const w=walls[hit()];
   if(!w){closePanel();renameRoom();return}
+  openWallProperties(w);
+};
+function openWallProperties(w){
+  if(!w||!walls.includes(w))return;
   if(!picks.has(w))picks=new Set([w]);
   ed=[...picks];const one=ed.length===1,com=f=>ed.every(v=>f(v)===f(ed[0]))?f(ed[0]):undefined;
   $('panel').hidden=false;$('ptitle').textContent=one?'Modifica muro':'Modifica '+ed.length+' muri';
@@ -671,7 +694,7 @@ c.ondblclick=e=>{
   choose('ptype',com(v=>v.k));choose('panchor','a');choose('ptex',com(v=>v.x||'tratteggio'));choose('pcol',com(v=>v.col||'#1d1d1f'));
   const ind=com(v=>!!v.ind);$('pind').checked=!!ind;$('pind').indeterminate=ind===undefined;
   const r=w.n;choose('nside',r?(r.side===inward(w)?'int':'est'):'no');$('nat').value=r?(r.at/100).toFixed(2):'0.50';$('nw').value=r?(r.w/100).toFixed(2):'1.00';$('nd').value=r?r.d:10;info();draw();
-};
+}
 const len=w=>Math.hypot(w.b.x-w.a.x,w.b.y-w.a.y);
 const choose=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
 const chosen=id=>$(id).querySelector('[aria-pressed=true]')?.dataset.v;
@@ -737,12 +760,7 @@ $('panel').onkeydown=e=>{
   if(e.key==='Enter'&&e.target.id!=='papply'){e.preventDefault();e.target.blur()}
   if(e.key==='Escape'){e.preventDefault();closePanel()}
 };
-c.addEventListener('wheel',e=>{
-  e.preventDefault();
-  if(e.ctrlKey||e.metaKey){const p=pos(e),n=Math.min(30,Math.max(.8,z*Math.exp(-e.deltaY*.01)));ox=p.x-(p.x-ox)*n/z;oy=p.y-(p.y-oy)*n/z;z=n}
-  else{ox-=e.deltaX;oy-=e.deltaY}
-  draw();
-},{passive:false});
+c.addEventListener('wheel',e=>{e.preventDefault();closeContext();const d=wheelPixels(e);if(e.ctrlKey||e.metaKey){if(!safariGesture&&performance.now()-lastGestureEnd>150)zoomAt(Math.exp(Math.max(-.35,Math.min(.35,-d.y*.008))),pos(e))}else if(!safariGesture){ox-=d.x;oy-=d.y;draw()}},{passive:false});
 function travel(from,to){if(!from.length)return;to.push(snapshot());const d=JSON.parse(from.pop());walls=d.walls;dims=d.dims;objs=d.objs||[];cur=null;start=null;qp=[];closePanel();persist()}
 function undo(){travel(history,redos)}
 function redo(){travel(redos,history)}
@@ -910,12 +928,12 @@ function objAt(m,cycle=false){
 function select(o){if(stairSketch&&o!==cur)cancelStairSketch();cur=o;stairPanel(o);$('fittools').hidden=!isFitModel(o);if(o){showO=true;$('vobj').setAttribute('aria-pressed',true)}if(o){$('ow').value=o.w;$('od').value=o.d;$('oname').textContent=o.label||o.n;$('oangle').value=Math.round((o.r||0)*180/Math.PI);$('anglelabel').hidden=onWall(o);$('orotleft').hidden=onWall(o);$('orot').textContent=ALL[o.n][4]?'Verso apertura':'Ruota 90°';$('oflip').textContent=ALL[o.n][4]?'Cerniera':'Specchia'}}
 function objDown(e){
   const o=objs[objAt(mouse,e.altKey)]||null;select(o);if(!o)return false;
-  picks.clear();odrag={before:snapshot(),rotation:o.r,dx:o.x-(mouse.x-ox)/k(),dy:o.y-(mouse.y-oy)/k(),moved:false};c.setPointerCapture(e.pointerId);draw();return true;
+  picks.clear();odrag={before:snapshot(),rotation:o.r,origin:{x:o.x,y:o.y},pointer:{...mouse},duplicate:e.altKey,moved:false,dx:o.x-(mouse.x-ox)/k(),dy:o.y-(mouse.y-oy)/k(),moved:false};c.setPointerCapture(e.pointerId);draw();return true;
 }
 function eFreeRotate(o){return !!o.freeRotation}
 function objMove(){
-  if(!odrag)return;const g=$('snapToggle').checked?S/10:1;
-  cur.x=Math.round(((mouse.x-ox)/k()+odrag.dx)/g)*g;cur.y=Math.round(((mouse.y-oy)/k()+odrag.dy)/g)*g;const raw={x:cur.x,y:cur.y};const previous=odrag.host;place(cur,true);if(ALL[cur.n][4]&&host){const l=len(host)||1,v=((raw.y-host.a.y)*(host.b.x-host.a.x)-(raw.x-host.a.x)*(host.b.y-host.a.y))/l;if(Math.abs(v)>Math.max(3,host.t/4))cur.my=v<0?-1:1;odrag.host=host}else if(!onWall(cur)&&eFreeRotate(cur)&&!isStair(cur))cur.r=odrag.rotation;optimize(cur);if(host&&onWall(cur)){const l=len(host)||1;cur.hostU=((cur.x-host.a.x)*(host.b.x-host.a.x)+(cur.y-host.a.y)*(host.b.y-host.a.y))/(l*l)}odrag.moved=true;
+  if(!odrag||!cur)return;const deltaX=mouse.x-odrag.pointer.x,deltaY=mouse.y-odrag.pointer.y;if(!odrag.moved&&Math.hypot(deltaX,deltaY)<4)return;if(!odrag.moved&&odrag.duplicate){const o=JSON.parse(JSON.stringify(cur));o.id=newId();objs.push(o);select(o)}const g=$('snapToggle').checked?S/10:.01;
+  let dx=deltaX/k(),dy=deltaY/k();if(shift&&!onWall(cur)){if(Math.abs(dx)>=Math.abs(dy))dy=0;else dx=0}cur.x=Math.round((odrag.origin.x+dx)/g)*g;cur.y=Math.round((odrag.origin.y+dy)/g)*g;const raw={x:cur.x,y:cur.y};const previous=odrag.host;place(cur,true);if(ALL[cur.n][4]&&host){const l=len(host)||1,v=((raw.y-host.a.y)*(host.b.x-host.a.x)-(raw.x-host.a.x)*(host.b.y-host.a.y))/l;if(Math.abs(v)>Math.max(3,host.t/4))cur.my=v<0?-1:1;odrag.host=host}else if(!onWall(cur)&&eFreeRotate(cur)&&!isStair(cur))cur.r=odrag.rotation;if(!shift||onWall(cur))optimize(cur);if(host&&onWall(cur)){const l=len(host)||1;cur.hostU=((cur.x-host.a.x)*(host.b.x-host.a.x)+(cur.y-host.a.y)*(host.b.y-host.a.y))/(l*l)}odrag.moved=true;
 }
 function objUp(){if(odrag&&odrag.moved){history.push(odrag.before);redos=[];persist()}odrag=null}
 function edit(f){if(!cur)return;push();f(cur);persist();draw()}
@@ -1120,7 +1138,7 @@ function copySel(){
 }
 function paste(){
   if(!clip)return;setTool('sel');push();const d=JSON.parse(clip),mv=p=>({x:p.x+50,y:p.y+50});
-  const ids=new Map();const nw=d.walls.map(w=>{const uid=newId();ids.set(w.uid,uid);return {...w,uid,a:mv(w.a),b:mv(w.b)}}),no=d.objs.map(o=>({...o,...mv(o),id:newId(),hostId:ids.get(o.hostId)||null,stair:null}));walls.push(...nw);objs.push(...no);
+  const ids=new Map();const nw=d.walls.map(w=>{const uid=newId();ids.set(w.uid,uid);return {...w,uid,a:mv(w.a),b:mv(w.b)}}),no=d.objs.map(o=>({...o,...mv(o),id:newId(),hostId:ids.get(o.hostId)||null}));walls.push(...nw);objs.push(...no);
   picks=new Set(nw);if(!nw.length&&no[0]){if(onWall(no[0]))place(no[0],true);select(no[0])}persist();draw();
 }
 var dsel=new Set(),ddrag=null,barKey='';
@@ -1411,6 +1429,39 @@ $('advx').onclick=()=>$('advanced').close();
 $('threex').onclick=()=>$('view3d').close();
 $('snapToggle').addEventListener('change',draw);
 $('angleSnap').addEventListener('change',draw);
+
+
+/* 2.6: pointer-centred navigation and contextual command dispatch */
+function zoomAt(f,p){const n=Math.min(30,Math.max(.8,z*f));if(!Number.isFinite(n))return;ox=p.x-(p.x-ox)*n/z;oy=p.y-(p.y-oy)*n/z;z=n;draw()}
+var safariGesture=null,lastGestureEnd=-Infinity;
+function wheelPixels(e){const factor=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,c.clientHeight):1;return{x:e.deltaX*factor,y:e.deltaY*factor}}
+c.addEventListener('gesturestart',e=>{e.preventDefault();safariGesture={scale:1,point:pos(e)}},{passive:false});
+c.addEventListener('gesturechange',e=>{e.preventDefault();if(!safariGesture)return;const next=e.scale;if(Number.isFinite(next)&&next>0){zoomAt(next/safariGesture.scale,safariGesture.point);safariGesture.scale=next}},{passive:false});
+c.addEventListener('gestureend',e=>{e.preventDefault();safariGesture=null;lastGestureEnd=performance.now()},{passive:false});
+function closeContext(){const el=$('ctxmenu');el.hidden=true;el.replaceChildren()}
+function openContext(e){
+ e.preventDefault();if(stairSketch||angleMode||tool==='wall'&&start)return;
+ mouse=pos(e);closeContext();const point={...mouse},oi=objAt(point),o=objs[oi],di=dimHit(),d=dims[di],w=walls[hit()],room=rooms().find(r=>r.has(worldMouse()));const el=$('ctxmenu');
+ let title='Planimetria',actions=[];
+ const action=(label,fn,key='',danger=false,disabled=false)=>actions.push({label,fn,key,danger,disabled});
+ const sep=()=>actions.push(null);
+ const selectObject=()=>{setTool('sel');select(o);draw()};
+ const objectCommand=id=>()=>{selectObject();$(id).click()};
+ const wallSelect=()=>{setTool('sel');picks=new Set([w]);draw()};
+ const wallEdit=()=>{wallSelect();mouse=point;openWallProperties(w)};
+ if(o){title=o.label||o.n;action('Proprietà',selectObject);if(isStair(o)){action('Disegna percorso',objectCommand('stairdraw'));action('Inverti salita',objectCommand('stairreverse'))}else if(ALL[o.n][4]){action('Inverti apertura',objectCommand('orot'));action('Cambia cerniera',objectCommand('oflip'))}else if(!onWall(o)){action('Ruota di 90°',objectCommand('orot'),'R');action('Specchia',objectCommand('oflip'),'F')}
+ sep();action('Duplica',objectCommand('odup'));action('Copia',()=>{selectObject();copySel()},'⌘C');action('Elimina',objectCommand('odel'),'',true)}
+ else if(d){title='Quota';action('Modifica misura',()=>{setTool('sel');openDim(d)});action('Seleziona riferimenti',()=>{setTool('quota');dsel=new Set([d]);draw()});sep();action('Elimina quota',()=>{setTool('sel');dsel=new Set([d]);remove()},'',true)}
+ else if(w){title='Muro';action('Proprietà',wallEdit);action('Duplica',()=>{wallEdit();$('pdup').click()});action('Copia',()=>{wallSelect();copySel()},'⌘C');sep();action('Elimina muro',()=>{wallSelect();remove()},'',true)}
+ else{if(room){title='Stanza';action('Dettagli e nome',()=>{setTool('sel');mouse=point;renameRoom();draw()});sep()}action('Incolla',paste,'⌘V',false,!clip);action('Inserisci modello',openLib);action('Disegna muro',()=>setTool('wall'),'M');action('Quota manuale',()=>{setTool('quota');if(!manualQuota)$('qmanual').click()},'Q');sep();action('Adatta allo schermo',()=>$('fit').click())}
+ const h=document.createElement('div');h.className='ctx-title';h.textContent=title;el.append(h);
+ for(const a of actions){if(!a){el.append(document.createElement('hr'));continue}const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.disabled=a.disabled;if(a.danger)b.className='danger';const label=document.createElement('span');label.textContent=a.label;b.append(label);if(a.key){const k=document.createElement('kbd');k.textContent=a.key;b.append(k)}b.onclick=()=>{closeContext();a.fn()};el.append(b)}
+ el.hidden=false;el.style.left='0px';el.style.top='0px';const bounds=el.getBoundingClientRect();el.style.left=Math.max(8,Math.min(e.clientX,innerWidth-bounds.width-8))+'px';el.style.top=Math.max(8,Math.min(e.clientY,innerHeight-bounds.height-8))+'px';
+}
+c.addEventListener('contextmenu',openContext);
+addEventListener('pointerdown',e=>{if(!$('ctxmenu').hidden&&!e.target.closest('#ctxmenu'))closeContext()},true);
+addEventListener('resize',closeContext);
+addEventListener('keydown',e=>{const el=$('ctxmenu');if(el.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeContext();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();const b=[...el.querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);if(b.length)b[(i+(e.key==='ArrowDown'?1:i<0?b.length: -1)+b.length)%b.length].focus()}},true);
 
 new ResizeObserver(draw).observe(c);
 matchMedia('(prefers-color-scheme:dark)').onchange=draw;
